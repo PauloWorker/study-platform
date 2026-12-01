@@ -5,7 +5,7 @@ Cada etapa futura depende de autorização. As prioridades refletem dependência
 | Estado | Prioridade | Entrega e critério de aceite |
 |---|---|---|
 | Concluído | P0 | Etapa 01 publicada. Painel navegável, temas, testes, CI configurada e documentação. |
-| A fazer | P0 | Vincular as issues a um quadro nativo do GitHub Projects. |
+| Concluído | P0 | Sete issues vinculadas ao GitHub Projects. |
 | A fazer | P1 | Etapa 02 proposta. Cadastro, recuperação e isolamento. Dois usuários não conseguem ler nem editar dados um do outro. [#1](https://github.com/PauloWorker/study-platform/issues/1) |
 | Backlog | P1 | Planejamento manual. Criar plano com pré-requisitos e metas e retomar a próxima atividade. [#2](https://github.com/PauloWorker/study-platform/issues/2) |
 | Backlog | P1 | Progresso e calendário. Reprogramar atividade preservando histórico, sessões e revisões. Oferecer lista acessível ao Kanban. [#3](https://github.com/PauloWorker/study-platform/issues/3) |
@@ -17,4 +17,4 @@ Cada etapa futura depende de autorização. As prioridades refletem dependência
 | Em revisão | — | Vazio |
 | Em testes | — | Vazio |
 
-O quadro acima acompanha as issues do repositório. A criação do quadro nativo depende de acesso ao GitHub Projects da conta proprietária.
+[Quadro Kanban no GitHub Projects](https://github.com/users/PauloWorker/projects/2) · [Validação da Etapa 01 no GitHub Actions](https://github.com/PauloWorker/study-platform/actions/runs/46698274995)
