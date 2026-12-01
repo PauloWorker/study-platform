@@ -17,5 +17,12 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
+      - name: Capturas da interface
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-design-system
+          path: test-results/capturas/*.png
+          if-no-files-found: ignore

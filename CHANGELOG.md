@@ -1,5 +1,12 @@
 # Histórico
 
+## 0.2.0 · 2026-12-01
+
+- Dashboard demonstrativo, navegação adaptativa e componentes visuais de estudo e progresso.
+- Aparência persistente, paletas nomeadas, ajustes de leitura e prévias Aero Light e Aero Dark.
+- Testes essenciais em três navegadores, matriz Chromium e capturas automatizadas.
+- Roadmap corrigido. A Etapa 02 corresponde ao Design System.
+
 ## 0.1.0 · 2026-12-01
 
 - Fundação do painel em português com navegação responsiva, roteiro demonstrativo e temas automático, claro e escuro.

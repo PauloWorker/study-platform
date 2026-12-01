@@ -85,3 +85,5 @@ flowchart TD
 | Atribuir privilégios ou lançar saldo pelo navegador | Bloqueado | Bloqueado | Bloqueado |
 
 O servidor obtém a identidade da sessão, valida propriedade e autorização em cada operação e limita abuso. O modo de simulação deve usar dados descartáveis, com identidade efetiva de estudante e registro administrativo da entrada e saída.
+
+**ADR 003 · adotada na Etapa 02.** O Design System compartilha HTML, componentes nativos e tokens CSS. Preferências ficam no registro local `study.appearance`. Ele valida opções, cores e paletas e migra o esquema antigo `study.theme`. O script clássico no cabeçalho aplica a preferência antes de carregar a folha de estilos. A camada TypeScript sincroniza os controles e acompanha mudanças no esquema do sistema. A prévia Aero determina temporariamente seu esquema claro ou escuro e voltar para Padrão retoma a escolha do usuário. Futuros temas desbloqueáveis podem acrescentar valores aos tokens dos mesmos componentes. A propriedade dos temas será validada quando o módulo de economia existir.

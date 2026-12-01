@@ -12,18 +12,23 @@ const reference = [
 const sizes = [
 	...reference,
 	...reference.map(([w, h]) => [h, w]),
+	[600, 700],
+	[1536, 864],
 	...[240, 320, 360, 390, 430, 768, 1024].map((w) => [w, 800]),
 ];
 for (const [width, height] of sizes) {
 	test(`navegação e reflow em ${width} × ${height}`, async ({ page }) => {
 		await page.setViewportSize({ width, height });
 		await page.goto("/");
-		for (const name of ["Hoje", "Roteiro", "Aparência"]) {
+		for (const name of ["Início", "Meus estudos", "Configurações"]) {
+			const toggle = page.getByRole("button", { name: "Menu de navegação" });
+			if ((await toggle.getAttribute("aria-expanded")) === "false")
+				await toggle.click();
 			const link = page
 				.getByRole("navigation")
 				.getByRole("link", { name, exact: true });
-			await link.click();
 			const target = await link.getAttribute("href");
+			await link.click();
 			await expect(page.locator(target)).toBeInViewport();
 			expect(
 				await page.evaluate(
@@ -52,7 +57,8 @@ test("emulação móvel com toque e alta densidade", async ({ browser }) => {
 	const ctx = await browser.newContext({ ...devices["Pixel 7"] });
 	const page = await ctx.newPage();
 	await page.goto("http://127.0.0.1:4173");
-	await page.getByRole("navigation").getByText("Aparência").tap();
+	await page.getByRole("button", { name: "Menu de navegação" }).tap();
+	await page.getByRole("navigation").getByText("Configurações").tap();
 	await expect(page.locator("#theme")).toBeInViewport();
 	expect(await page.evaluate(() => devicePixelRatio)).toBeGreaterThan(1);
 	await ctx.close();
@@ -73,14 +79,26 @@ test("ampliação e teclado", async ({ page }) => {
 		),
 	).toBe(true);
 });
-for (const theme of ["light", "dark"]) {
+for (const theme of ["light", "dark", "aero-light", "aero-dark"]) {
 	test(`acessibilidade inicial ${theme}`, async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "reduce" });
 		await page.goto("/");
-		await page.getByLabel("Tema do painel").selectOption(theme);
+		await page
+			.getByLabel(theme.startsWith("aero") ? "Prévia visual" : "Tema do painel")
+			.selectOption(theme);
 		await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
-		const violations = await page.evaluate(async () =>
-			(await window.axe.run(document)).violations.map((v) => v.id),
-		);
-		expect(violations).toEqual([]);
+		for (const color of ["#a892ff", "#ffffff", "#000000"]) {
+			await page.getByLabel("Código HEX").fill(color);
+			const violations = await page.evaluate(async () =>
+				(await window.axe.run(document)).violations.map((v) => ({
+					id: v.id,
+					nodes: v.nodes.map(({ target, failureSummary }) => ({
+						target,
+						failureSummary,
+					})),
+				})),
+			);
+			expect(violations, color).toEqual([]);
+		}
 	});
 }
