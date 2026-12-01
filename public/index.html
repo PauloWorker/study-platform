@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Caderno de estudos</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="js/ui/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <header>
+      <div class="bar">
+        <strong class="brand"><span aria-hidden="true">▤</span> Caderno</strong>
+        <nav aria-label="Navegação principal">
+          <a href="#hoje">Hoje</a><a href="#roteiro">Roteiro</a
+          ><a href="#aparencia">Aparência</a>
+        </nav>
+      </div>
+    </header>
+    <main id="conteudo" tabindex="-1">
+      <div class="intro">
+        <p>Caderno de estudos</p>
+        <h1>Meu painel</h1>
+        <small>Plano demonstrativo</small>
+      </div>
+      <section id="hoje" class="feature">
+        <div>
+          <p>Próxima atividade</p>
+          <h2>Lógica de programação</h2>
+          <div class="meta">Programação · Essencial · 25 min</div>
+          <a class="button" href="#roteiro">Ver roteiro</a>
+        </div>
+        <div class="art" aria-hidden="true"><i></i><i></i><i></i></div>
+      </section>
+      <div class="columns">
+        <section id="roteiro" class="panel">
+          <h2>Roteiro de estudo</h2>
+          <ol>
+            <li>
+              <div>
+                <b>Lógica de programação</b><small>Leitura · 25 min</small>
+              </div>
+            </li>
+            <li>
+              <div>
+                <b>Condições e decisões</b><small>Exercício · 15 min</small>
+              </div>
+            </li>
+            <li>
+              <div>
+                <b>Revisão de algoritmos</b><small>Revisão · 10 min</small>
+              </div>
+            </li>
+          </ol>
+        </section>
+        <section id="aparencia" class="panel">
+          <h2>Aparência</h2>
+          <label for="theme">Tema do painel</label
+          ><select id="theme">
+            <option value="auto">Usar tema do sistema</option>
+            <option value="light">Claro</option>
+            <option value="dark">Escuro</option>
+          </select>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
