@@ -15,4 +15,4 @@ Fontes técnicas: [web.dev](https://web.dev/articles/responsive-web-design-basic
 
 ## Execução da Etapa 01
 
-Em 1 de dezembro de 2026, build, lint e verificação estrita de tipos passaram. Passaram os 2 testes unitários e os 24 testes Playwright, incluindo 19 dimensões sem overflow e zero violações detectadas pelo axe-core nos dois temas. Foi usado Chromium headless 143 porque o download do binário padrão do Playwright falhou neste ambiente. A execução no runner do GitHub e as métricas de campo permanecem pendentes.
+Em 1 de dezembro de 2026, build, lint e verificação estrita de tipos passaram. Passaram os 2 testes unitários e os 24 testes Playwright, incluindo 19 dimensões sem overflow e zero violações detectadas pelo axe-core nos dois temas. Foi usado Chromium headless 143 porque o download do binário padrão do Playwright falhou neste ambiente. O workflow usa Ubuntu 24.04 para instalar as dependências do Chromium. O histórico de execução fica na aba Actions. As métricas de campo dependem de tráfego real.
