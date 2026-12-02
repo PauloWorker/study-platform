@@ -24,3 +24,5 @@ A matriz Chromium testa as resoluções pedidas e os estados visuais. Firefox e 
 ## Demonstração publicada
 
 O GitHub Actions valida a aplicação e publica apenas o conteúdo estático de `dist/` quando há um push em `feat/design-system`. Os testes de navegador servem o build sob `/study-platform/`, incluindo a matriz de resoluções, os dois Aero com texto extra em 320 px e a persistência após recarregar a página. O deploy usa o ambiente `github-pages`.
+
+A instalação dos navegadores usa a imagem oficial do Playwright com a mesma versão do lockfile. Nas configurações do Pages, a fonte é **GitHub Actions**. O ambiente permite a branch exata `feat/design-system` e conserva a regra de `main`. As atualizações da demonstração saem apenas da branch de demonstração.
