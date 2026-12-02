@@ -1,10 +1,13 @@
 import { defineConfig } from "@playwright/test";
 
+const basePath = "/study-platform/";
+const baseURL = `http://127.0.0.1:4173${basePath}`;
+
 export default defineConfig({
 	testDir: "tests",
 	testMatch: "**/*.spec.mjs",
 	workers: 2,
-	use: { baseURL: "http://127.0.0.1:4173" },
+	use: { baseURL },
 	projects: [
 		{
 			name: "chromium",
@@ -21,7 +24,8 @@ export default defineConfig({
 	],
 	webServer: {
 		command: "npm start",
-		url: "http://127.0.0.1:4173",
+		url: baseURL,
+		env: { STUDY_BASE_PATH: basePath },
 		reuseExistingServer: false,
 	},
 });

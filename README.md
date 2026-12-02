@@ -34,3 +34,9 @@ No Linux, use `npx playwright install --with-deps chromium firefox webkit` se fa
 - [Validação e estratégia visual](docs/qualidade.md)
 - [Roadmap e quadro de trabalho](docs/backlog.md)
 - [Histórico](CHANGELOG.md)
+
+## Demonstração
+
+A branch `feat/design-system` gera a demonstração no GitHub Pages depois que as verificações passam. Preferências de aparência são locais ao navegador.
+
+[Abrir demonstração](https://pauloworker.github.io/study-platform/)

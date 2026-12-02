@@ -20,3 +20,7 @@ A barra superior concentra navegação e aparência. A partir de 64em, o menu vi
 Os tokens começam pelas superfícies, textos, estados e foco. O HEX personalizado entra em proporções limitadas nas cores de texto e de controles. Os componentes preservam rótulos mesmo quando a paleta muda. Os painéis Aero ganham desfoque quando suportado e conservam superfícies opacas como fallback. Econômico usa o fundo sólido. O movimento reduzido zera a duração das transições.
 
 A matriz Chromium testa as resoluções pedidas e os estados visuais. Firefox e WebKit executam os testes essenciais de personalização, navegação e movimento. As capturas produzidas no Chromium cobrem 240p, celular, tablet e desktop com as duas prévias Aero.
+
+## Demonstração publicada
+
+O GitHub Actions valida a aplicação e publica apenas o conteúdo estático de `dist/` quando há um push em `feat/design-system`. Os testes de navegador servem o build sob `/study-platform/`, incluindo a matriz de resoluções, os dois Aero com texto extra em 320 px e a persistência após recarregar a página. O deploy usa o ambiente `github-pages`.

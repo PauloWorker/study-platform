@@ -1,4 +1,4 @@
-name: Fundação web
+name: Validação e publicação da demonstração
 on: [push, pull_request]
 permissions:
   contents: read
@@ -26,3 +26,28 @@ jobs:
           name: capturas-design-system
           path: test-results/capturas/*.png
           if-no-files-found: ignore
+
+      - name: Empacotar demonstração para o Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/design-system'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/design-system'
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: study-platform-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar demonstração
+        id: deployment
+        uses: actions/deploy-pages@v4

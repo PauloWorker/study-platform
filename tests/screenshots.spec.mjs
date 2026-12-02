@@ -18,7 +18,7 @@ for (const [name, width, height, theme, preview] of [
 				),
 			{ mode: theme, preview },
 		);
-		await page.goto("/");
+		await page.goto("./");
 		await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 		await expect(page.locator("html")).toHaveAttribute("data-preview", preview);
 		await mkdir("test-results/capturas", { recursive: true });

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("cor HEX, paleta nomeada e restauração persistem", async ({ page }) => {
-	await page.goto("/#aparencia");
+	await page.goto("./#aparencia");
 	const code = page.getByLabel("Código HEX");
 	const palette = page.getByRole("combobox", { name: "Paleta", exact: true });
 	await code.fill("#xyzxyz");
@@ -50,7 +50,7 @@ test("navegação recolhível e atividade demonstrativa via teclado", async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
-	await page.goto("/");
+	await page.goto("./");
 	const toggle = page.getByRole("button", { name: "Menu de navegação" });
 	await expect(toggle).toHaveAttribute("aria-expanded", "true");
 	await toggle.press("Enter");
@@ -80,7 +80,7 @@ test("tema automático e movimento reduzido prevalece nos efeitos", async ({
 	page,
 }) => {
 	await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
-	await page.goto("/#aparencia");
+	await page.goto("./#aparencia");
 	const root = page.locator("html");
 	await expect(root).toHaveAttribute("data-theme", "light");
 	await page.emulateMedia({ colorScheme: "dark" });
