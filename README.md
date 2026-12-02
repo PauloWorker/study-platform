@@ -42,3 +42,5 @@ No Linux, use `npx playwright install --with-deps chromium firefox webkit` se fa
 A branch `feat/study-system` gera a demonstração no GitHub Pages depois que as verificações passam. Preferências de aparência e dados de estudo são locais ao navegador. Para testar o fluxo completo, crie um primeiro plano, inicie uma atividade e acompanhe a mudança no Kanban.
 
 [Abrir demonstração](https://pauloworker.github.io/study-platform/)
+
+Uma sessão em andamento continua contando durante a suspensão ou troca de aba. Pause o cronômetro durante os intervalos.
