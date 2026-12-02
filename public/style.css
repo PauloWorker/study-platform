@@ -686,3 +686,168 @@ dialog label {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
+
+.study-panel {
+	margin-block-end: 1.6rem;
+}
+.study-stack,
+.study-card,
+.study-column {
+	display: grid;
+	gap: 0.7rem;
+	align-content: start;
+	min-inline-size: 0;
+}
+.study-grid,
+.study-fields,
+.study-board {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+	gap: var(--space);
+}
+.study-board {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.study-column {
+	padding: 0.65rem;
+	border-radius: var(--radius);
+	background: var(--raised);
+}
+.study-column .card {
+	padding: 0.7rem;
+}
+.study-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+	align-items: center;
+}
+.study-field {
+	display: grid;
+	min-inline-size: 0;
+	gap: 0.28rem;
+	align-content: start;
+	font-size: 0.93rem;
+	font-weight: 650;
+}
+.study-field :is(input, select, textarea) {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	inline-size: 100%;
+	min-block-size: 2.75rem;
+	padding: 0.4rem 0.55rem;
+	color: var(--ink);
+	background: var(--raised);
+	border: var(--line-weight) solid var(--line);
+	border-radius: var(--control-radius);
+	font: inherit;
+}
+.study-field :is(textarea, select[multiple]) {
+	min-block-size: 6rem;
+}
+.study-field textarea {
+	resize: vertical;
+}
+.study-dialog {
+	inline-size: min(calc(100% - 1rem), 48rem);
+}
+.study-dialog h2,
+.study-card h2 {
+	font-size: clamp(1.2rem, 2vw, 1.6rem);
+}
+.study-dialog [role="alert"] {
+	color: var(--error);
+}
+.study-dialog form {
+	display: grid;
+	gap: 0.75rem;
+}
+.study-tree {
+	display: grid;
+	gap: 0.5rem;
+	list-style: none;
+	margin-block: 0.4rem;
+	padding-inline-start: 0.45rem;
+	border-inline-start: var(--line-weight) solid var(--quiet-line);
+	min-inline-size: 0;
+}
+.study-tree li {
+	min-inline-size: 0;
+}
+.study-tree details {
+	margin: 0;
+	border: 0;
+}
+.study-line {
+	padding: 0.55rem 0.2rem;
+}
+.study-session {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.55rem;
+	margin-block: 1rem;
+}
+.study-session output {
+	font-variant-numeric: tabular-nums;
+	font-size: 1.2rem;
+	font-weight: 750;
+}
+.study-days {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+	padding: 0.5rem;
+	min-inline-size: 0;
+	border: var(--line-weight) solid var(--quiet-line);
+	border-radius: var(--control-radius);
+}
+.study-days label,
+.study-check {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-block-size: 2.5rem;
+	margin: 0;
+}
+.study-media {
+	max-inline-size: 100%;
+	max-block-size: 50dvh;
+	object-fit: contain;
+}
+.study-text {
+	white-space: pre-wrap;
+	max-inline-size: 72ch;
+	overflow-wrap: anywhere;
+}
+.study-separator {
+	border-block-start: var(--line-weight) solid var(--quiet-line);
+	padding-block-start: 0.65rem;
+}
+.study-error {
+	color: var(--error);
+}
+.study-actions > :is(button, label),
+.study-field > * {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+@media (max-width: 25em) {
+	.study-tree {
+		padding-inline-start: 0.27rem;
+	}
+	.study-tree .study-actions {
+		gap: 0.27rem;
+	}
+}
+.study-status {
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 2.75rem;
+	padding: 0.3rem 0.45rem;
+	background: var(--raised);
+	color: var(--ink);
+	border: var(--line-weight) solid var(--line);
+	border-radius: var(--control-radius);
+}

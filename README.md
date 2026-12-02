@@ -1,6 +1,8 @@
 # Caderno de estudos · study-platform
 
-Painel de estudos com três recomendações demonstrativas, metas e progresso. Em **Aparência**, é possível testar os temas claro, escuro, automático e as prévias Aero, escolher cores, salvar paletas e ajustar a densidade, o texto e os efeitos. As preferências ficam neste navegador. O protótipo funciona sem conta ou serviços externos.
+Planeje estudos por área, crie uma trilha e adicione tarefas direto ao plano ou dentro de etapas, módulos e aulas. **O que estudar agora?** recomenda atividades elegíveis do seu planejamento. Use **Kanban**, **Calendário**, **Metas** e **Estatísticas** para acompanhar as mesmas atividades. Em **Dados de estudo**, exporte ou restaure um backup JSON.
+
+Em **Aparência**, escolha o tema azul padrão, outras paletas, claro, escuro, automático e as prévias Aero. O navegador guarda os temas e os estudos separadamente. A aplicação funciona sem conta e os estudos ficam no navegador usado para criá-los.
 
 ## Executar
 
@@ -37,6 +39,6 @@ No Linux, use `npx playwright install --with-deps chromium firefox webkit` se fa
 
 ## Demonstração
 
-A branch `feat/design-system` gera a demonstração no GitHub Pages depois que as verificações passam. Preferências de aparência são locais ao navegador.
+A branch `feat/study-system` gera a demonstração no GitHub Pages depois que as verificações passam. Preferências de aparência são locais ao navegador.
 
 [Abrir demonstração](https://pauloworker.github.io/study-platform/)

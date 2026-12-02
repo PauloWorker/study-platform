@@ -1,5 +1,12 @@
 # Histórico
 
+## 0.3.0 · 2026-12-02
+
+- Planos rápidos e avançados, árvore de estudos, materiais, checklists e recomendações.
+- Kanban, calendário, sessões e metas sincronizados pelo armazenamento local.
+- Backup JSON validado, conclusão idempotente e confirmação para exceções e exclusões.
+- Azul Oceano como paleta inicial, com as opções de aparência preservadas.
+
 ## 0.2.0 · 2026-12-01
 
 - Dashboard demonstrativo, navegação adaptativa e componentes visuais de estudo e progresso.

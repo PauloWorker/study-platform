@@ -87,3 +87,13 @@ flowchart TD
 O servidor obtém a identidade da sessão, valida propriedade e autorização em cada operação e limita abuso. O modo de simulação deve usar dados descartáveis, com identidade efetiva de estudante e registro administrativo da entrada e saída.
 
 **ADR 003 · adotada na Etapa 02.** O Design System compartilha HTML, componentes nativos e tokens CSS. Preferências ficam no registro local `study.appearance`. Ele valida opções, cores e paletas e migra o esquema antigo `study.theme`. O script clássico no cabeçalho aplica a preferência antes de carregar a folha de estilos. A camada TypeScript sincroniza os controles e acompanha mudanças no esquema do sistema. A prévia Aero determina temporariamente seu esquema claro ou escuro e voltar para Padrão retoma a escolha do usuário. Futuros temas desbloqueáveis podem acrescentar valores aos tokens dos mesmos componentes. A propriedade dos temas será validada quando o módulo de economia existir.
+
+## ADR 004 · Estudos locais
+
+`src/study` separa modelo, planejamento, progresso, interface, validação e persistência. O contrato `PlanDraft` prevê origem manual, assistida ou automática. Todas as origens devem passar pelas mesmas regras de parentesco, dependência e validação. O caminho rápido pode ligar a atividade diretamente à trilha. A hierarquia completa continua disponível na edição.
+
+`StudyRepository` oferece leitura e mudança atômica. O adaptador IndexedDB usa o banco `study.planning` na versão 1, com uma versão explícita do payload. Cada transação lê a revisão mais recente e valida antes de gravar. Abas recebem avisos de alteração quando BroadcastChannel está disponível. O editor mantém a aparência em armazenamento separado.
+
+O Kanban, o calendário e as recomendações consultam a mesma coleção de itens. Pré-requisitos podem apontar para aulas ou atividades existentes e são herdados pela hierarquia. O grafo rejeita ciclos, e a movimentação que ignora um pré-requisito exige confirmação. Concluir uma atividade registra no máximo um evento `activity.completed` por identificador. Excluir uma árvore limpa referências e metas vinculadas. O histórico registrado mantém o rótulo salvo no momento do estudo.
+
+Uma sessão usa timestamps e acumula apenas trechos em execução. A suspensão conta como tempo corrido até a próxima pausa. As metas de tempo atribuem o total da sessão ao período de encerramento. Metas de conclusão usam a primeira conclusão registrada. O backup exporta uma sessão ativa como pausada e preserva o tempo acumulado. A importação valida versão, referências, tipos e limite de 4 MB antes de pedir confirmação. Vídeos e documentos abrem por links externos, e imagens só carregam após solicitação.
