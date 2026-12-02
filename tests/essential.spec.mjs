@@ -46,7 +46,7 @@ test("cor HEX, paleta nomeada e restauração persistem", async ({ page }) => {
 	).toHaveCount(1);
 });
 
-test("navegação recolhível e atividade demonstrativa via teclado", async ({
+test("navegação recolhível e abertura de atividade via teclado", async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
@@ -57,7 +57,18 @@ test("navegação recolhível e atividade demonstrativa via teclado", async ({
 	await expect(page.getByRole("navigation")).toBeHidden();
 	await toggle.press("Enter");
 	await expect(page.getByRole("navigation")).toBeVisible();
-	const activity = page.getByRole("button", { name: "Começar estudo" });
+	await page.getByRole("button", { name: "Criar primeiro plano" }).click();
+	await page.getByLabel("Nome do plano").fill("Plano de lógica");
+	await page
+		.getByLabel("Objetivo", { exact: true })
+		.fill("Praticar algoritmos");
+	await page
+		.getByLabel("Primeira atividade (opcional)")
+		.fill("Fundamentos de lógica");
+	await page.getByRole("button", { name: "Criar plano", exact: true }).click();
+	const activity = page
+		.locator("#recommendations")
+		.getByRole("button", { name: "Abrir atividade" });
 	await activity.press("Enter");
 	await expect(
 		page.getByRole("dialog", { name: "Fundamentos de lógica" }),
@@ -86,10 +97,9 @@ test("tema automático e movimento reduzido prevalece nos efeitos", async ({
 	await page.emulateMedia({ colorScheme: "dark" });
 	await expect(root).toHaveAttribute("data-theme", "dark");
 	await page.getByLabel("Efeitos visuais").selectOption("full");
-	await expect(page.getByRole("button", { name: "Começar estudo" })).toHaveCSS(
-		"transition-duration",
-		"0s",
-	);
+	await expect(
+		page.getByRole("button", { name: "Criar primeiro plano" }),
+	).toHaveCSS("transition-duration", "0s");
 	await page.getByLabel("Efeitos visuais").selectOption("economy");
 	await expect(root).toHaveAttribute("data-effects", "economy");
 	await expect(page.locator(".card").first()).toHaveCSS(

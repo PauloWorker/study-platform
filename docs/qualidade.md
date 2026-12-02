@@ -23,6 +23,8 @@ A matriz Chromium testa as resoluções pedidas e os estados visuais. Firefox e 
 
 ## Demonstração publicada
 
-O GitHub Actions valida a aplicação e publica apenas o conteúdo estático de `dist/` quando há um push em `feat/design-system`. Os testes de navegador servem o build sob `/study-platform/`, incluindo a matriz de resoluções, os dois Aero com texto extra em 320 px e a persistência após recarregar a página. O deploy usa o ambiente `github-pages`.
+O GitHub Actions valida a aplicação e publica apenas o conteúdo estático de `dist/` quando há um push em `feat/study-system`. Os testes de navegador servem o build sob `/study-platform/`, incluindo a matriz de resoluções, os dois Aero com texto extra em 320 px e a persistência após recarregar a página. O deploy usa o ambiente `github-pages`.
 
-A instalação dos navegadores usa a imagem oficial do Playwright com a mesma versão do lockfile. Nas configurações do Pages, a fonte é **GitHub Actions**. O ambiente permite a branch exata `feat/design-system` e conserva a regra de `main`. As atualizações da demonstração saem apenas da branch de demonstração.
+A instalação dos navegadores usa a imagem oficial do Playwright com a mesma versão do lockfile. Nas configurações do Pages, a fonte é **GitHub Actions**. O ambiente permite a branch exata `feat/study-system` para o workflow da Etapa 03.
+
+A Etapa 03 testa DOM em subdiretório, reflow com planos em 240 CSS px, navegação, persistência do relógio, falha de gravação, importação e exclusão confirmada. Os testes de domínio cobrem ciclos, dependências herdadas, metas por período e conclusões únicas. A interface mostra o calendário como agenda mensal e usa seletores nativos no Kanban.

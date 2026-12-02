@@ -10,7 +10,7 @@
     "build": "tsc && node scripts/assets.mjs",
     "lint": "biome lint src scripts tests",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/theme.test.mjs",
+    "test": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "start": "node scripts/serve.mjs"
   },

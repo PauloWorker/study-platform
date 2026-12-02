@@ -14,6 +14,7 @@
     <script src="js/themes/early.js"></script>
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="js/ui/main.js"></script>
+    <script type="module" src="js/study/app.js"></script>
   </head>
   <body>
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -43,23 +44,18 @@
         <nav aria-label="Navegação principal">
           <div class="nav-group">
             <p>ESTUDO</p>
-            <a class="nav-item" href="#inicio" aria-current="page"
+            <a class="nav-item" href="#inicio"
               ><span aria-hidden="true">⌂</span><span>Início</span></a
             ><a class="nav-item" href="#meus-estudos"
               ><span aria-hidden="true">▤</span><span>Meus estudos</span></a
-            ><span class="nav-item unavailable" aria-disabled="true"
-              ><span aria-hidden="true">◇</span><span>Trilhas</span
-              ><small>Em breve</small></span
             ><a class="nav-item" href="#metas"
               ><span aria-hidden="true">◎</span><span>Metas</span></a
-            ><span class="nav-item unavailable" aria-disabled="true"
-              ><span aria-hidden="true">▥</span><span>Kanban</span
-              ><small>Em breve</small></span
-            ><span class="nav-item unavailable" aria-disabled="true"
-              ><span aria-hidden="true">▦</span><span>Calendário</span
-              ><small>Em breve</small></span
-            ><a class="nav-item" href="#faculdade"
-              ><span aria-hidden="true">▣</span><span>Faculdade</span></a
+            ><a class="nav-item" href="#kanban"
+              ><span aria-hidden="true">▥</span><span>Kanban</span></a
+            ><a class="nav-item" href="#calendario"
+              ><span aria-hidden="true">▦</span><span>Calendário</span></a
+            ><a class="nav-item" href="#estatisticas"
+              ><span aria-hidden="true">▧</span><span>Estatísticas</span></a
             >
           </div>
           <div class="nav-group">
@@ -67,19 +63,18 @@
             <span class="nav-item unavailable" aria-disabled="true"
               ><span aria-hidden="true">✦</span><span>Assistente IA</span
               ><small>Em breve</small></span
-            ><a class="nav-item" href="#estatisticas"
-              ><span aria-hidden="true">▧</span><span>Estatísticas</span></a
             ><span class="nav-item unavailable" aria-disabled="true"
               ><span aria-hidden="true">◈</span><span>Loja</span
               ><small>Em breve</small></span
-            ><a class="nav-item" href="#conquistas"
-              ><span aria-hidden="true">☆</span><span>Conquistas</span></a
+            ><span class="nav-item unavailable" aria-disabled="true"
+              ><span aria-hidden="true">☆</span><span>Conquistas</span
+              ><small>Em breve</small></span
             >
           </div>
           <div class="nav-group">
             <p>CONTA</p>
-            <a class="nav-item" href="#perfil"
-              ><span aria-hidden="true">◉</span><span>Perfil</span></a
+            <a class="nav-item" href="#dados"
+              ><span aria-hidden="true">▣</span><span>Dados de estudo</span></a
             ><a class="nav-item" href="#aparencia"
               ><span aria-hidden="true">⚙</span><span>Configurações</span></a
             >
@@ -89,9 +84,9 @@
       <main id="conteudo" tabindex="-1">
         <section id="inicio" class="hero" aria-labelledby="page-title">
           <div class="hero-copy">
-            <p class="demo-tag">Painel demonstrativo</p>
+            <p class="demo-tag">Planejamento manual</p>
             <h1 id="page-title">O que estudar agora?</h1>
-            <p>Escolha uma atividade que cabe no tempo que você tem.</p>
+            <p>Retome uma atividade ou escolha o próximo passo do seu plano.</p>
           </div>
           <div class="hero-art" aria-hidden="true">
             <div class="orbit first"></div>
@@ -102,181 +97,70 @@
             ><span class="star three">+</span>
           </div>
         </section>
-        <section id="meus-estudos" aria-labelledby="study-title">
-          <div class="section-title">
-            <h2 id="study-title">Recomendações</h2>
-            <span>3 atividades</span>
-          </div>
-          <div class="activity-grid">
-            <article class="card activity essencial">
-              <div class="activity-top">
-                <span class="activity-icon" aria-hidden="true">›</span
-                ><span class="badge">Essencial</span>
-              </div>
-              <h3>Fundamentos de lógica</h3>
-              <p class="muted">Programação</p>
-              <dl class="activity-meta">
-                <div>
-                  <dt>Duração</dt>
-                  <dd>25 min</dd>
-                </div>
-                <div>
-                  <dt>Dificuldade</dt>
-                  <dd>Iniciante</dd>
-                </div>
-              </dl>
-              <div class="rewards">
-                <span class="xp">+80 XP</span
-                ><span class="coin">◈ 12 moedas</span>
-              </div>
-              <button
-                class="button primary"
-                type="button"
-                data-activity="essencial"
-              >
-                Começar estudo<span aria-hidden="true">›</span>
-              </button>
-            </article>
-            <article class="card activity intermediario">
-              <div class="activity-top">
-                <span class="activity-icon" aria-hidden="true">◇</span
-                ><span class="badge">Intermediário</span>
-              </div>
-              <h3>Estruturas condicionais</h3>
-              <p class="muted">Tecnologia da Informação</p>
-              <dl class="activity-meta">
-                <div>
-                  <dt>Duração</dt>
-                  <dd>40 min</dd>
-                </div>
-                <div>
-                  <dt>Dificuldade</dt>
-                  <dd>Média</dd>
-                </div>
-              </dl>
-              <div class="rewards">
-                <span class="xp">+140 XP</span
-                ><span class="coin">◈ 20 moedas</span>
-              </div>
-              <button
-                class="button secondary"
-                type="button"
-                data-activity="intermediario"
-              >
-                Abrir atividade<span aria-hidden="true">›</span>
-              </button>
-            </article>
-            <article class="card activity intensivo">
-              <div class="activity-top">
-                <span class="activity-icon" aria-hidden="true">✦</span
-                ><span class="badge">Intensivo</span>
-              </div>
-              <h3>Avaliação de modelos</h3>
-              <p class="muted">Inteligência Artificial</p>
-              <dl class="activity-meta">
-                <div>
-                  <dt>Duração</dt>
-                  <dd>60 min</dd>
-                </div>
-                <div>
-                  <dt>Dificuldade</dt>
-                  <dd>Alta</dd>
-                </div>
-              </dl>
-              <div class="rewards">
-                <span class="xp">+220 XP</span
-                ><span class="coin">◈ 35 moedas</span>
-              </div>
-              <button
-                class="button secondary"
-                type="button"
-                data-activity="intensivo"
-              >
-                Abrir atividade<span aria-hidden="true">›</span>
-              </button>
-            </article>
+        <p id="study-message" class="notice" role="status" hidden></p>
+        <div id="session" class="card study-session" hidden></div>
+        <section
+          id="recomendacoes"
+          class="study-panel"
+          aria-labelledby="rec-title"
+        >
+          <div class="section-title"><h2 id="rec-title">Recomendações</h2></div>
+          <div id="recommendations" class="activity-grid">
+            <p>Carregando estudos…</p>
           </div>
         </section>
-        <div class="section-title">
-          <h2>Seu progresso</h2>
-          <span>Dados de exemplo</span>
-        </div>
-        <div class="progress-grid">
-          <section class="card" id="estatisticas">
-            <h3>Ritmo de estudo</h3>
-            <label class="progress-label"
-              >Hoje <span>25 / 45 min</span
-              ><progress value="25" max="45"></progress
-            ></label>
-            <label class="progress-label"
-              >Esta semana <span>155 / 240 min</span
-              ><progress value="155" max="240"></progress
-            ></label>
-            <details>
-              <summary>Progresso por área</summary>
-              <label class="progress-label"
-                >Programação <span>40%</span
-                ><progress value="40" max="100"></progress></label
-              ><label class="progress-label"
-                >Inteligência Artificial <span>15%</span
-                ><progress value="15" max="100"></progress
-              ></label>
-            </details>
-          </section>
-          <section class="card" id="perfil">
-            <h3>Seu perfil</h3>
-            <div class="rank-line">
-              <span class="activity-icon" aria-hidden="true">✦</span>
-              <div>
-                <strong>Estudioso</strong>
-                <p class="muted">Nível 4</p>
-              </div>
-            </div>
-            <label class="progress-label"
-              >Evolução <span>320 / 500 XP</span
-              ><progress value="320" max="500"></progress
-            ></label>
-            <p class="coin">◈ 96 moedas</p>
-            <details>
-              <summary>Ver ranks</summary>
-              <p>
-                Novato, Estudioso, Avançado, Profissional, Crack, Gênio e
-                Mestre.
-              </p>
-            </details>
-          </section>
-          <section class="card">
-            <h3>Próximos passos</h3>
-            <ul class="feed">
-              <li id="metas">
-                <strong>Meta da semana</strong
-                ><span>Resolver 3 exercícios de lógica</span>
-              </li>
-              <li id="faculdade">
-                <strong>Faculdade</strong
-                ><span>Revisar material de Engenharia de Software</span>
-              </li>
-              <li>
-                <strong>Último estudo</strong
-                ><button
-                  class="button secondary compact"
-                  type="button"
-                  data-activity="essencial"
-                >
-                  Retomar lógica
-                </button>
-              </li>
-            </ul>
-            <details>
-              <summary>Histórico recente</summary>
-              <p>Introdução a algoritmos · 20 min</p>
-            </details>
-            <details id="conquistas">
-              <summary>Conquistas</summary>
-              <p>✦ Primeiro estudo · exemplo</p>
-            </details>
-          </section>
-        </div>
+        <section
+          id="meus-estudos"
+          class="study-panel"
+          aria-labelledby="study-title"
+        >
+          <div class="section-title">
+            <h2 id="study-title">Meus estudos</h2>
+          </div>
+          <div id="plans" class=""></div>
+        </section>
+        <section id="kanban" class="study-panel" aria-labelledby="kanban-title">
+          <div class="section-title"><h2 id="kanban-title">Kanban</h2></div>
+          <div id="board-filters" class="study-fields"></div>
+          <div id="board" class="study-board"></div>
+        </section>
+        <section
+          id="calendario"
+          class="study-panel"
+          aria-labelledby="calendar-title"
+        >
+          <div class="section-title">
+            <h2 id="calendar-title">Calendário</h2>
+          </div>
+          <div id="schedule" class=""></div>
+        </section>
+        <section id="metas" class="study-panel" aria-labelledby="goals-title">
+          <div class="section-title"><h2 id="goals-title">Metas</h2></div>
+          <div id="goals" class=""></div>
+        </section>
+        <section
+          id="estatisticas"
+          class="study-panel"
+          aria-labelledby="progress-title"
+        >
+          <div class="section-title">
+            <h2 id="progress-title">Progresso e histórico</h2>
+          </div>
+          <div id="stats" class=""></div>
+        </section>
+        <section
+          id="dados"
+          class="card settings study-card"
+          aria-labelledby="data-title"
+        >
+          <h2 id="data-title">Dados de estudo</h2>
+          <p class="muted">
+            Planos e sessões ficam neste navegador. Use um backup para
+            transferir seus estudos. Este protótipo não oferece sincronização
+            nem isolamento multiusuário.
+          </p>
+          <div class="study-actions" id="backup-actions"></div>
+        </section>
         <section
           id="aparencia"
           class="card settings"
@@ -369,14 +253,14 @@
         </section>
       </main>
     </div>
-    <dialog id="study-dialog" aria-labelledby="activity-title">
-      <div id="activity-content"></div>
-      <p class="muted">
-        Atividade demonstrativa. O progresso e as recompensas são exemplos.
-      </p>
-      <form method="dialog">
-        <button class="button secondary">Fechar atividade</button>
-      </form>
+    <dialog
+      id="study-dialog"
+      class="study-dialog"
+      aria-labelledby="study-dialog-title"
+    >
+      <h2 id="study-dialog-title"></h2>
+      <div id="study-dialog-body"></div>
+      <p id="study-dialog-error" role="alert"></p>
     </dialog>
     <dialog id="save-dialog" aria-labelledby="save-title">
       <h2 id="save-title">Salvar paleta</h2>
@@ -398,24 +282,5 @@
         </div>
       </form>
     </dialog>
-    <template id="atividade-essencial"
-      ><h2>Fundamentos de lógica</h2>
-      <p>
-        Leia sobre operadores e escreva um algoritmo que identifica se um número
-        é par.
-      </p></template
-    ><template id="atividade-intermediario"
-      ><h2>Estruturas condicionais</h2>
-      <p>
-        Implemente uma regra de aprovação usando condicionais e teste os casos
-        de limite.
-      </p></template
-    ><template id="atividade-intensivo"
-      ><h2>Avaliação de modelos</h2>
-      <p>
-        Monte uma matriz de confusão e calcule precisão e revocação com dados de
-        exemplo.
-      </p></template
-    >
   </body>
 </html>

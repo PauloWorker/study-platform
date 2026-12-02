@@ -229,22 +229,3 @@ if (toggle && sidebar && shell) {
 	desktop.addEventListener("change", update);
 	update();
 }
-
-const study = document.querySelector<HTMLDialogElement>("#study-dialog");
-const activity = document.querySelector<HTMLElement>("#activity-content");
-if (study && activity) {
-	for (const button of document.querySelectorAll<HTMLButtonElement>(
-		"[data-activity]",
-	)) {
-		button.addEventListener("click", () => {
-			const template = document.getElementById(
-				`atividade-${button.dataset.activity}`,
-			);
-			if (!(template instanceof HTMLTemplateElement)) return;
-			activity.replaceChildren(template.content.cloneNode(true));
-			const title = activity.querySelector("h2");
-			if (title) title.id = "activity-title";
-			study.showModal();
-		});
-	}
-}
