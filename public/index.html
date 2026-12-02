@@ -6,67 +6,416 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <meta
+      name="description"
+      content="Organize seu roteiro e encontre a próxima atividade de estudo."
+    />
     <title>Caderno de estudos</title>
+    <script src="js/themes/early.js"></script>
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="js/ui/main.js"></script>
   </head>
   <body>
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-    <header>
-      <div class="bar">
-        <strong class="brand"><span aria-hidden="true">▤</span> Caderno</strong>
-        <nav aria-label="Navegação principal">
-          <a href="#hoje">Hoje</a><a href="#roteiro">Roteiro</a
-          ><a href="#aparencia">Aparência</a>
-        </nav>
-      </div>
-    </header>
-    <main id="conteudo" tabindex="-1">
-      <div class="intro">
-        <p>Caderno de estudos</p>
-        <h1>Meu painel</h1>
-        <small>Plano demonstrativo</small>
-      </div>
-      <section id="hoje" class="feature">
-        <div>
-          <p>Próxima atividade</p>
-          <h2>Lógica de programação</h2>
-          <div class="meta">Programação · Essencial · 25 min</div>
-          <a class="button" href="#roteiro">Ver roteiro</a>
+    <div class="shell">
+      <header class="topbar">
+        <div class="top-start">
+          <button
+            class="icon-button"
+            id="nav-toggle"
+            type="button"
+            aria-controls="sidebar"
+            aria-expanded="false"
+            aria-label="Menu de navegação"
+            hidden
+          >
+            ☰
+          </button>
+          <a class="brand" href="#inicio"
+            ><span aria-hidden="true">▤</span>Caderno</a
+          >
         </div>
-        <div class="art" aria-hidden="true"><i></i><i></i><i></i></div>
-      </section>
-      <div class="columns">
-        <section id="roteiro" class="panel">
-          <h2>Roteiro de estudo</h2>
-          <ol>
-            <li>
-              <div>
-                <b>Lógica de programação</b><small>Leitura · 25 min</small>
-              </div>
-            </li>
-            <li>
-              <div>
-                <b>Condições e decisões</b><small>Exercício · 15 min</small>
-              </div>
-            </li>
-            <li>
-              <div>
-                <b>Revisão de algoritmos</b><small>Revisão · 10 min</small>
-              </div>
-            </li>
-          </ol>
+        <a class="button secondary top-settings" href="#aparencia"
+          ><span aria-hidden="true">⚙</span> Aparência</a
+        >
+      </header>
+      <aside id="sidebar" class="sidebar" aria-label="Menu">
+        <nav aria-label="Navegação principal">
+          <div class="nav-group">
+            <p>ESTUDO</p>
+            <a class="nav-item" href="#inicio" aria-current="page"
+              ><span aria-hidden="true">⌂</span><span>Início</span></a
+            ><a class="nav-item" href="#meus-estudos"
+              ><span aria-hidden="true">▤</span><span>Meus estudos</span></a
+            ><span class="nav-item unavailable" aria-disabled="true"
+              ><span aria-hidden="true">◇</span><span>Trilhas</span
+              ><small>Em breve</small></span
+            ><a class="nav-item" href="#metas"
+              ><span aria-hidden="true">◎</span><span>Metas</span></a
+            ><span class="nav-item unavailable" aria-disabled="true"
+              ><span aria-hidden="true">▥</span><span>Kanban</span
+              ><small>Em breve</small></span
+            ><span class="nav-item unavailable" aria-disabled="true"
+              ><span aria-hidden="true">▦</span><span>Calendário</span
+              ><small>Em breve</small></span
+            ><a class="nav-item" href="#faculdade"
+              ><span aria-hidden="true">▣</span><span>Faculdade</span></a
+            >
+          </div>
+          <div class="nav-group">
+            <p>RECURSOS</p>
+            <span class="nav-item unavailable" aria-disabled="true"
+              ><span aria-hidden="true">✦</span><span>Assistente IA</span
+              ><small>Em breve</small></span
+            ><a class="nav-item" href="#estatisticas"
+              ><span aria-hidden="true">▧</span><span>Estatísticas</span></a
+            ><span class="nav-item unavailable" aria-disabled="true"
+              ><span aria-hidden="true">◈</span><span>Loja</span
+              ><small>Em breve</small></span
+            ><a class="nav-item" href="#conquistas"
+              ><span aria-hidden="true">☆</span><span>Conquistas</span></a
+            >
+          </div>
+          <div class="nav-group">
+            <p>CONTA</p>
+            <a class="nav-item" href="#perfil"
+              ><span aria-hidden="true">◉</span><span>Perfil</span></a
+            ><a class="nav-item" href="#aparencia"
+              ><span aria-hidden="true">⚙</span><span>Configurações</span></a
+            >
+          </div>
+        </nav>
+      </aside>
+      <main id="conteudo" tabindex="-1">
+        <section id="inicio" class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="demo-tag">Painel demonstrativo</p>
+            <h1 id="page-title">O que estudar agora?</h1>
+            <p>Escolha uma atividade que cabe no tempo que você tem.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit first"></div>
+            <div class="orbit second"></div>
+            <div class="orbit third"></div>
+            <div class="art-core"></div>
+            <span class="star one">✦</span><span class="star two">✦</span
+            ><span class="star three">+</span>
+          </div>
         </section>
-        <section id="aparencia" class="panel">
-          <h2>Aparência</h2>
-          <label for="theme">Tema do painel</label
-          ><select id="theme">
-            <option value="auto">Usar tema do sistema</option>
-            <option value="light">Claro</option>
-            <option value="dark">Escuro</option>
-          </select>
+        <section id="meus-estudos" aria-labelledby="study-title">
+          <div class="section-title">
+            <h2 id="study-title">Recomendações</h2>
+            <span>3 atividades</span>
+          </div>
+          <div class="activity-grid">
+            <article class="card activity essencial">
+              <div class="activity-top">
+                <span class="activity-icon" aria-hidden="true">›</span
+                ><span class="badge">Essencial</span>
+              </div>
+              <h3>Fundamentos de lógica</h3>
+              <p class="muted">Programação</p>
+              <dl class="activity-meta">
+                <div>
+                  <dt>Duração</dt>
+                  <dd>25 min</dd>
+                </div>
+                <div>
+                  <dt>Dificuldade</dt>
+                  <dd>Iniciante</dd>
+                </div>
+              </dl>
+              <div class="rewards">
+                <span class="xp">+80 XP</span
+                ><span class="coin">◈ 12 moedas</span>
+              </div>
+              <button
+                class="button primary"
+                type="button"
+                data-activity="essencial"
+              >
+                Começar estudo<span aria-hidden="true">›</span>
+              </button>
+            </article>
+            <article class="card activity intermediario">
+              <div class="activity-top">
+                <span class="activity-icon" aria-hidden="true">◇</span
+                ><span class="badge">Intermediário</span>
+              </div>
+              <h3>Estruturas condicionais</h3>
+              <p class="muted">Tecnologia da Informação</p>
+              <dl class="activity-meta">
+                <div>
+                  <dt>Duração</dt>
+                  <dd>40 min</dd>
+                </div>
+                <div>
+                  <dt>Dificuldade</dt>
+                  <dd>Média</dd>
+                </div>
+              </dl>
+              <div class="rewards">
+                <span class="xp">+140 XP</span
+                ><span class="coin">◈ 20 moedas</span>
+              </div>
+              <button
+                class="button secondary"
+                type="button"
+                data-activity="intermediario"
+              >
+                Abrir atividade<span aria-hidden="true">›</span>
+              </button>
+            </article>
+            <article class="card activity intensivo">
+              <div class="activity-top">
+                <span class="activity-icon" aria-hidden="true">✦</span
+                ><span class="badge">Intensivo</span>
+              </div>
+              <h3>Avaliação de modelos</h3>
+              <p class="muted">Inteligência Artificial</p>
+              <dl class="activity-meta">
+                <div>
+                  <dt>Duração</dt>
+                  <dd>60 min</dd>
+                </div>
+                <div>
+                  <dt>Dificuldade</dt>
+                  <dd>Alta</dd>
+                </div>
+              </dl>
+              <div class="rewards">
+                <span class="xp">+220 XP</span
+                ><span class="coin">◈ 35 moedas</span>
+              </div>
+              <button
+                class="button secondary"
+                type="button"
+                data-activity="intensivo"
+              >
+                Abrir atividade<span aria-hidden="true">›</span>
+              </button>
+            </article>
+          </div>
         </section>
-      </div>
-    </main>
+        <div class="section-title">
+          <h2>Seu progresso</h2>
+          <span>Dados de exemplo</span>
+        </div>
+        <div class="progress-grid">
+          <section class="card" id="estatisticas">
+            <h3>Ritmo de estudo</h3>
+            <label class="progress-label"
+              >Hoje <span>25 / 45 min</span
+              ><progress value="25" max="45"></progress
+            ></label>
+            <label class="progress-label"
+              >Esta semana <span>155 / 240 min</span
+              ><progress value="155" max="240"></progress
+            ></label>
+            <details>
+              <summary>Progresso por área</summary>
+              <label class="progress-label"
+                >Programação <span>40%</span
+                ><progress value="40" max="100"></progress></label
+              ><label class="progress-label"
+                >Inteligência Artificial <span>15%</span
+                ><progress value="15" max="100"></progress
+              ></label>
+            </details>
+          </section>
+          <section class="card" id="perfil">
+            <h3>Seu perfil</h3>
+            <div class="rank-line">
+              <span class="activity-icon" aria-hidden="true">✦</span>
+              <div>
+                <strong>Estudioso</strong>
+                <p class="muted">Nível 4</p>
+              </div>
+            </div>
+            <label class="progress-label"
+              >Evolução <span>320 / 500 XP</span
+              ><progress value="320" max="500"></progress
+            ></label>
+            <p class="coin">◈ 96 moedas</p>
+            <details>
+              <summary>Ver ranks</summary>
+              <p>
+                Novato, Estudioso, Avançado, Profissional, Crack, Gênio e
+                Mestre.
+              </p>
+            </details>
+          </section>
+          <section class="card">
+            <h3>Próximos passos</h3>
+            <ul class="feed">
+              <li id="metas">
+                <strong>Meta da semana</strong
+                ><span>Resolver 3 exercícios de lógica</span>
+              </li>
+              <li id="faculdade">
+                <strong>Faculdade</strong
+                ><span>Revisar material de Engenharia de Software</span>
+              </li>
+              <li>
+                <strong>Último estudo</strong
+                ><button
+                  class="button secondary compact"
+                  type="button"
+                  data-activity="essencial"
+                >
+                  Retomar lógica
+                </button>
+              </li>
+            </ul>
+            <details>
+              <summary>Histórico recente</summary>
+              <p>Introdução a algoritmos · 20 min</p>
+            </details>
+            <details id="conquistas">
+              <summary>Conquistas</summary>
+              <p>✦ Primeiro estudo · exemplo</p>
+            </details>
+          </section>
+        </div>
+        <section
+          id="aparencia"
+          class="card settings"
+          aria-labelledby="settings-title"
+        >
+          <div class="section-title">
+            <h2 id="settings-title">Aparência</h2>
+          </div>
+          <form id="preferences">
+            <div class="fields">
+              <label
+                >Tema do painel<select id="theme" name="mode">
+                  <option value="auto">Usar tema do sistema</option>
+                  <option value="light">Claro</option>
+                  <option value="dark">Escuro</option>
+                </select></label
+              >
+              <label
+                >Prévia visual<select id="preview" name="preview">
+                  <option value="none">Padrão</option>
+                  <option value="aero-light">Aero Light · prévia</option>
+                  <option value="aero-dark">Aero Dark · prévia</option>
+                </select></label
+              >
+              <label
+                >Paleta<select id="palette-choice">
+                  <option value="">Personalizada</option>
+                  <optgroup label="Predefinidas" id="presets"></optgroup>
+                  <optgroup
+                    label="Salvas neste navegador"
+                    id="saved-palettes"
+                  ></optgroup></select
+              ></label>
+              <div class="color-fields">
+                <label
+                  >Cor principal<input
+                    id="accent-picker"
+                    type="color"
+                    value="#bbadff" /></label
+                ><label
+                  >Código HEX<input
+                    id="accent-hex"
+                    type="text"
+                    spellcheck="false"
+                    maxlength="7"
+                    aria-describedby="color-help"
+                /></label>
+              </div>
+              <label
+                >Arredondamento<select name="radius">
+                  <option value="soft">Suave</option>
+                  <option value="compact">Discreto</option>
+                  <option value="round">Amplo</option>
+                </select></label
+              >
+              <label
+                >Densidade<select name="density">
+                  <option value="balanced">Equilibrada</option>
+                  <option value="compact">Compacta</option>
+                  <option value="spacious">Espaçosa</option>
+                </select></label
+              >
+              <label
+                >Tamanho do texto<select name="text">
+                  <option value="normal">Padrão</option>
+                  <option value="large">Grande</option>
+                  <option value="extra">Extra grande</option>
+                </select></label
+              >
+              <label
+                >Efeitos visuais<select name="effects">
+                  <option value="balanced">Equilibrado</option>
+                  <option value="economy">Econômico</option>
+                  <option value="full">Completo</option>
+                </select></label
+              >
+            </div>
+            <p class="muted" id="color-help">
+              Use #RRGGBB. O contraste da cor principal se ajusta ao tema.
+            </p>
+            <div class="form-actions">
+              <button type="button" class="button secondary" id="open-save">
+                Salvar paleta</button
+              ><button type="button" class="button secondary" id="restore">
+                Restaurar padrões
+              </button>
+            </div>
+            <p class="notice" role="status" id="notice" hidden></p>
+          </form>
+        </section>
+      </main>
+    </div>
+    <dialog id="study-dialog" aria-labelledby="activity-title">
+      <div id="activity-content"></div>
+      <p class="muted">
+        Atividade demonstrativa. O progresso e as recompensas são exemplos.
+      </p>
+      <form method="dialog">
+        <button class="button secondary">Fechar atividade</button>
+      </form>
+    </dialog>
+    <dialog id="save-dialog" aria-labelledby="save-title">
+      <h2 id="save-title">Salvar paleta</h2>
+      <form id="save-form">
+        <label
+          >Nome da paleta<input name="paletteName" maxlength="36" required
+        /></label>
+        <p class="muted" id="save-error" role="status"></p>
+        <div class="form-actions">
+          <button
+            class="button secondary"
+            type="submit"
+            formmethod="dialog"
+            formnovalidate
+            value="cancel"
+          >
+            Cancelar</button
+          ><button class="button primary" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+    <template id="atividade-essencial"
+      ><h2>Fundamentos de lógica</h2>
+      <p>
+        Leia sobre operadores e escreva um algoritmo que identifica se um número
+        é par.
+      </p></template
+    ><template id="atividade-intermediario"
+      ><h2>Estruturas condicionais</h2>
+      <p>
+        Implemente uma regra de aprovação usando condicionais e teste os casos
+        de limite.
+      </p></template
+    ><template id="atividade-intensivo"
+      ><h2>Avaliação de modelos</h2>
+      <p>
+        Monte uma matriz de confusão e calcule precisão e revocação com dados de
+        exemplo.
+      </p></template
+    >
   </body>
 </html>

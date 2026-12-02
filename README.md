@@ -1,6 +1,6 @@
 # Caderno de estudos · study-platform
 
-Fundação da plataforma para decidir o que estudar em seguida. O painel mostra um roteiro ilustrativo e permite escolher entre aparência clara, escura ou do sistema. A preferência fica neste navegador. O protótipo funciona sem conta ou serviços externos.
+Painel de estudos com três recomendações demonstrativas, metas e progresso. Em **Aparência**, é possível testar os temas claro, escuro, automático e as prévias Aero, escolher cores, salvar paletas e ajustar a densidade, o texto e os efeitos. As preferências ficam neste navegador. O protótipo funciona sem conta ou serviços externos.
 
 ## Executar
 
@@ -21,11 +21,11 @@ npm run lint
 npm run typecheck
 npm run build
 npm test
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
-No Linux, use `npx playwright install --with-deps chromium` se faltarem bibliotecas do sistema. Para um Chromium existente, defina `CHROMIUM_PATH` com seu caminho.
+No Linux, use `npx playwright install --with-deps chromium firefox webkit` se faltarem bibliotecas do sistema. Para um Chromium existente, defina `CHROMIUM_PATH` com seu caminho. Use `npm run test:e2e -- --project=chromium` para executar apenas a matriz Chromium. As capturas são geradas em `test-results/capturas/`.
 
 ## Documentação
 
@@ -34,3 +34,9 @@ No Linux, use `npx playwright install --with-deps chromium` se faltarem bibliote
 - [Validação e estratégia visual](docs/qualidade.md)
 - [Roadmap e quadro de trabalho](docs/backlog.md)
 - [Histórico](CHANGELOG.md)
+
+## Demonstração
+
+A branch `feat/design-system` gera a demonstração no GitHub Pages depois que as verificações passam. Preferências de aparência são locais ao navegador.
+
+[Abrir demonstração](https://pauloworker.github.io/study-platform/)

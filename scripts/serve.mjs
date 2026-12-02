@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { resolve, sep, extname } from "node:path";
 const root = resolve("dist");
+const basePath = process.env.STUDY_BASE_PATH || "/";
 const types = {
 	".html": "text/html; charset=utf-8",
 	".js": "text/javascript",
@@ -12,10 +13,12 @@ createServer(async (request, response) => {
 		const pathname = decodeURIComponent(
 			new URL(request.url, "http://localhost").pathname,
 		);
-		const file = resolve(
-			root,
-			`.${pathname === "/" ? "/index.html" : pathname}`,
-		);
+		if (!pathname.startsWith(basePath)) {
+			response.writeHead(404).end();
+			return;
+		}
+		const relativePath = pathname.slice(basePath.length);
+		const file = resolve(root, relativePath || "index.html");
 		if (!file.startsWith(root + sep)) throw new Error("Caminho inválido");
 		const body = await readFile(file);
 		response.writeHead(200, {
