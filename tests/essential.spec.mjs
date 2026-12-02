@@ -40,7 +40,7 @@ test("cor HEX, paleta nomeada e restauração persistem", async ({ page }) => {
 	).toBeVisible();
 	await page.reload();
 	await expect(root).toHaveAttribute("data-preview", "none");
-	await expect(code).toHaveValue("#a892ff");
+	await expect(code).toHaveValue("#4f9ff4");
 	await expect(
 		palette.locator("option").filter({ hasText: "Minha paleta" }),
 	).toHaveCount(1);

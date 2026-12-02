@@ -34,7 +34,7 @@ test("normaliza preferências antigas, inválidas e paletas duplicadas", () => {
 	);
 	assert.equal(settings.mode, "auto");
 	assert.equal(settings.effects, "economy");
-	assert.equal(settings.accent, "#a892ff");
+	assert.equal(settings.accent, "#4f9ff4");
 	assert.deepEqual(settings.saved, [{ name: "Verde", color: "#00ab00" }]);
 });
 

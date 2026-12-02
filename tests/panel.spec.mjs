@@ -90,7 +90,7 @@ for (const theme of ["light", "dark", "aero-light", "aero-dark"]) {
 			.getByLabel(theme.startsWith("aero") ? "Prévia visual" : "Tema do painel")
 			.selectOption(theme);
 		await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
-		for (const color of ["#a892ff", "#ffffff", "#000000"]) {
+		for (const color of ["#4f9ff4", "#ffffff", "#000000"]) {
 			await page.getByLabel("Código HEX").fill(color);
 			const violations = await page.evaluate(async () =>
 				(await window.axe.run(document)).violations.map((v) => ({

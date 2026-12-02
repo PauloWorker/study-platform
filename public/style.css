@@ -1,25 +1,25 @@
 :root {
 	color-scheme: dark light;
-	--bg: light-dark(#f4f3fa, #10101b);
-	--surface: light-dark(#fff, #191b2b);
-	--raised: light-dark(#efedf8, #22243a);
-	--ink: light-dark(#18162b, #f4f1ff);
-	--muted: light-dark(#524e68, #bcbad3);
-	--line: light-dark(#b6b0c9, #42445f);
-	--quiet-line: light-dark(#dfdbe9, #313349);
+	--bg: light-dark(#f2f7fc, #0c1727);
+	--surface: light-dark(#fff, #142337);
+	--raised: light-dark(#e7eff9, #1c3049);
+	--ink: light-dark(#102541, #f2f8ff);
+	--muted: light-dark(#405572, #b7cbe2);
+	--line: light-dark(#9bb2cb, #537395);
+	--quiet-line: light-dark(#d6e2ee, #2f4966);
 	--success: light-dark(#15684e, #94e8c7);
 	--warning: light-dark(#795006, #ffcf85);
 	--error: light-dark(#a31a40, #ffabc1);
-	--accent-input: #a892ff;
+	--accent-input: #4f9ff4;
 	--accent: color-mix(
 		in srgb,
 		var(--accent-input) 22%,
-		light-dark(#30204f, #f0eaff)
+		light-dark(#14375c, #e8f4ff)
 	);
-	--accent-fill: color-mix(in srgb, var(--accent-input) 36%, #e9ddff);
-	--accent-ink: #201533;
+	--accent-fill: color-mix(in srgb, var(--accent-input) 36%, #dceeff);
+	--accent-ink: #122844;
 	--accent-bg: color-mix(in srgb, var(--accent-input) 14%, var(--raised));
-	--hero-base: light-dark(#ebe5fa, #211b3d);
+	--hero-base: light-dark(#dbeafa, #122d4f);
 	--hero-gradient: linear-gradient(
 		115deg,
 		var(--hero-base),

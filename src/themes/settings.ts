@@ -2,8 +2,8 @@ import { palette, preference } from "./preference.js";
 
 export const storageKey = "study.appearance";
 export const presets = {
-	Lavanda: "#a892ff",
 	Oceano: "#4f9ff4",
+	Lavanda: "#a892ff",
 	Floresta: "#36bb93",
 	Âmbar: "#e5a752",
 };
@@ -29,7 +29,7 @@ export const defaults: Settings = {
 	density: "balanced",
 	text: "normal",
 	effects: "balanced",
-	accent: presets.Lavanda,
+	accent: presets.Oceano,
 	saved: [],
 };
 
