@@ -15,7 +15,6 @@ import {
 	createChild,
 	editGoal,
 	editItem,
-	studyMaterials,
 	type EditorContext,
 } from "./editor.js";
 import {
@@ -49,6 +48,7 @@ import {
 
 export interface ViewsContext extends EditorContext {
 	quick: () => void;
+	open: (id: string) => void;
 	ask: (
 		title: string,
 		description: string,
@@ -66,20 +66,21 @@ function children(
 	ctx: ViewsContext,
 	entry: Item,
 	expanded: Set<string>,
+	visible: Set<string> | null,
+	index: Map<string, Item[]>,
 ): HTMLElement {
-	const data = ctx.data();
-	const known = data.items.filter((x) => x.parent === entry.id);
-	const peers = data.items.filter((x) => x.parent === entry.parent);
+	const known = index.get(entry.id) ?? [];
+	const peers = index.get(entry.parent) ?? [];
 	const controls: HTMLElement[] = [];
+	const core: HTMLElement[] = [];
 	const accessible = (text: string, label: string, run: () => void) => {
 		const result = button(text, run);
 		result.setAttribute("aria-label", label);
 		return result;
 	};
-	if (trackable(entry))
-		controls.push(button("Abrir", () => studyMaterials(ctx, entry.id)));
+	if (trackable(entry)) core.push(button("Abrir", () => ctx.open(entry.id)));
 	if (allowedParent("activity", entry) || entry.kind === "area")
-		controls.push(button("Adicionar", () => createChild(ctx, entry)));
+		core.push(button("Adicionar", () => createChild(ctx, entry)));
 	controls.push(
 		accessible("Editar", `Editar ${entry.title}`, () =>
 			editItem(ctx, entry.kind, entry.parent, entry),
@@ -96,8 +97,8 @@ function children(
 				),
 		),
 	);
-	const index = peers.indexOf(entry);
-	if (index > 0)
+	const position = peers.indexOf(entry);
+	if (position > 0)
 		controls.push(
 			accessible(
 				"↑",
@@ -105,7 +106,7 @@ function children(
 				() => void ctx.modify((d) => reorder(d, entry.id, -1)),
 			),
 		);
-	if (index < peers.length - 1)
+	if (position < peers.length - 1)
 		controls.push(
 			accessible(
 				"↓",
@@ -126,47 +127,89 @@ function children(
 	const meta = trackable(entry)
 		? `${statusName[entry.status]} · ${entry.complexity} · ${entry.minutes} min`
 		: `${known.length} item(ns)`;
+	const counts = trackable(entry) ? null : progress(ctx.data(), entry.id);
 	const branch = details(
 		`${kindName[entry.kind]} · ${entry.title}`,
-		hint(meta),
-		actions(...controls),
-		...(known.length
-			? [
-					el(
-						"ul",
-						known.map((child) => children(ctx, child, expanded)),
-						{ class: "study-tree" },
-					),
-				]
+		el("p", [meta], { class: "muted study-detail" }),
+		...(counts?.total
+			? [progressBar(counts.done, counts.total, "Progresso deste grupo")]
 			: []),
+		...(core.length ? [actions(...core)] : []),
+		details("Gerenciar", actions(...controls)),
 	);
 	branch.dataset.item = entry.id;
-	branch.open = expanded.has(entry.id);
+	const showChildren = () => {
+		if (!known.length || branch.querySelector(":scope > ul")) return;
+		branch.append(
+			el(
+				"ul",
+				known
+					.filter((child) => !visible || visible.has(child.id))
+					.map((child) => children(ctx, child, expanded, visible, index)),
+				{ class: "study-tree" },
+			),
+		);
+	};
+	branch.open = visible !== null || expanded.has(entry.id);
+	if (branch.open) showChildren();
 	branch.addEventListener("toggle", () => {
+		if (branch.open) showChildren();
+		if (visible) return;
 		if (branch.open) expanded.add(entry.id);
 		else expanded.delete(entry.id);
 	});
 	return el("li", [branch]);
 }
 
-export function plans(ctx: ViewsContext, expanded: Set<string>) {
-	const roots = ctx.data().items.filter((x) => x.kind === "area");
+export function plans(
+	ctx: ViewsContext,
+	expanded: Set<string>,
+	query = "",
+	academic = false,
+) {
+	const data = ctx.data();
+	const index = new Map<string, Item[]>();
+	for (const entry of data.items) {
+		const siblings = index.get(entry.parent) ?? [];
+		siblings.push(entry);
+		index.set(entry.parent, siblings);
+	}
+	const normalize = (text: string) =>
+		text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+	const term = normalize(query.trim());
+	const visible = term ? new Set<string>() : null;
+	if (visible)
+		for (const entry of data.items) {
+			if (normalize(entry.title).includes(term)) {
+				visible.add(entry.id);
+				for (const ancestor of chain(data, entry)) visible.add(ancestor.id);
+			}
+		}
+	const roots = (index.get("") ?? []).filter(
+		(entry) =>
+			(!academic || normalize(entry.title) === "faculdade") &&
+			(!visible || visible.has(entry.id)),
+	);
 	return el(
 		"div",
 		[
-			actions(
-				button("Novo plano", ctx.quick, true),
-				button("Nova área", () => editItem(ctx, "area", "")),
-			),
 			...(roots.length
 				? [
 						el(
 							"ul",
-							roots.map((root) => children(ctx, root, expanded)),
+							roots.map((root) =>
+								children(ctx, root, expanded, visible, index),
+							),
 							{ class: "study-tree" },
 						),
 					]
-				: [hint("Crie uma área para organizar seus planos.")]),
+				: [
+						hint(
+							term
+								? "Nenhum título combina com a busca."
+								: "Crie uma área para organizar seus planos.",
+						),
+					]),
 		],
 		{ class: "study-stack" },
 	);
@@ -198,7 +241,7 @@ function itemCard(ctx: ViewsContext, entry: Item, suggested = false) {
 		),
 		...(entry.deadline ? [hint(`Prazo ${labelDate(entry.deadline)}`)] : []),
 		actions(
-			button("Abrir atividade", () => studyMaterials(ctx, entry.id)),
+			button("Abrir atividade", () => ctx.open(entry.id)),
 			...(suggested
 				? [button(startLabel, () => ctx.start(entry.id), true)]
 				: []),
@@ -208,29 +251,108 @@ function itemCard(ctx: ViewsContext, entry: Item, suggested = false) {
 	return list;
 }
 
-export function recommended(ctx: ViewsContext): Node[] {
+export function home(ctx: ViewsContext) {
 	const data = ctx.data();
 	const list = recommendations(data);
-	if (list.length) return list.map((entry) => itemCard(ctx, entry, true));
-	if (!data.items.some((x) => x.kind === "trail"))
-		return [
-			card(
-				el("h3", ["Seu primeiro plano"]),
-				hint(
-					"Crie um plano e adicione a primeira atividade para receber recomendações.",
+	const active = data.active && lookup(data, data.active.activity);
+	const next = active || list[0];
+	const primary = next
+		? card(
+				el(
+					"div",
+					[
+						el("p", [active ? "Sessão atual" : "Próximo estudo"], {
+							class: "study-eyebrow",
+						}),
+						el("h2", [next.title]),
+						hint(
+							chain(data, next)
+								.map((part) => part.title)
+								.join(" / "),
+						),
+						hint(`${next.complexity} · ${next.minutes} min`),
+					],
+					{ class: "study-stack" },
 				),
-				actions(button("Criar primeiro plano", ctx.quick, true)),
-			),
-		];
-	return [
-		card(
-			el("h3", ["Nenhuma atividade elegível"]),
+				actions(
+					button(
+						active ? "Continuar estudo" : "Iniciar estudo",
+						() => ctx.start(next.id),
+						true,
+					),
+				),
+			)
+		: !data.items.some((x) => x.kind === "trail")
+			? card(
+					el(
+						"div",
+						[
+							el("h2", ["Seu primeiro plano"]),
+							hint("Adicione uma atividade para organizar o próximo estudo."),
+						],
+						{ class: "study-stack" },
+					),
+					actions(button("Criar primeiro plano", ctx.quick, true)),
+				)
+			: card(
+					el("h2", ["Nenhuma atividade elegível"]),
+					hint(
+						"Adicione uma atividade ou confira os pré-requisitos e as datas.",
+					),
+					el("a", ["Gerenciar planos"], { href: "#/estudos" }),
+				);
+	primary.classList.add("next-study");
+	const today = localDay();
+	const todayRows = calendar(data).filter(
+		({ day, entry }) =>
+			day === today && trackable(entry) && entry.status !== "done",
+	);
+	const minutes = Math.floor(
+		data.sessions
+			.filter((entry) => localDay(entry.ended) === today)
+			.reduce((sum, row) => sum + row.elapsed, 0) / 60000,
+	);
+	const daily = el(
+		"div",
+		[
 			hint(
-				"Adicione uma atividade ou confira os pré-requisitos e as datas do plano.",
+				`${minutes} min registrados · ${data.completions.filter((row) => localDay(row.at) === today).length} concluída(s)`,
 			),
-			el("a", ["Gerenciar planos"], { href: "#meus-estudos" }),
-		),
-	];
+			...data.goals
+				.filter((goal) => goal.period === "Diária")
+				.slice(0, 3)
+				.map((goal) =>
+					progressBar(goalProgress(data, goal), goal.target, goal.title),
+				),
+		],
+		{ class: "study-stack" },
+	);
+	return {
+		primary,
+		alternatives: list
+			.filter((entry) => entry.id !== next?.id)
+			.map((entry) => itemCard(ctx, entry, true)),
+		today: todayRows.length
+			? el(
+					"ul",
+					todayRows
+						.slice(0, 4)
+						.map(({ entry, label }) =>
+							el(
+								"li",
+								[
+									el("span", [entry.title]),
+									hint(label),
+									button("Abrir atividade", () => ctx.open(entry.id)),
+								],
+								{ class: "agenda-row" },
+							),
+						),
+					{ class: "agenda-list" },
+				)
+			: hint("Nenhuma atividade planejada para hoje."),
+		daily,
+	};
 }
 
 export function filterFields(
@@ -320,6 +442,40 @@ export function schedule(
 	const rows = calendar(ctx.data()).filter(
 		(x) => !period || x.day.startsWith(period),
 	);
+	const monthly = el("div", [], { class: "month-grid" });
+	if (/^\d{4}-\d{2}$/.test(period)) {
+		const [year, number] = period.split("-").map(Number);
+		const offset = (new Date(year, number - 1, 1).getDay() + 6) % 7;
+		const days = new Date(year, number, 0).getDate();
+		const totals = new Map<string, number>();
+		for (const row of rows) totals.set(row.day, (totals.get(row.day) ?? 0) + 1);
+		monthly.append(
+			el("p", ["Seg"], { class: "month-label" }),
+			...["Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((text) =>
+				el("p", [text], { class: "month-label" }),
+			),
+		);
+		for (let i = 0; i < offset; i++)
+			monthly.append(el("span", [], { "aria-hidden": "true" }));
+		for (let i = 1; i <= days; i++) {
+			const day = `${period}-${String(i).padStart(2, "0")}`;
+			const count = totals.get(day) ?? 0;
+			const control = count
+				? button(`${i} · ${count}`, () => {
+						const row = document.querySelector<HTMLElement>(
+							`[data-calendar-day="${day}"] h3`,
+						);
+						row?.focus();
+					})
+				: el("span", [String(i)]);
+			if (count)
+				control.setAttribute(
+					"aria-label",
+					`${labelDate(day)}, ${count} compromisso(s)`,
+				);
+			monthly.append(control);
+		}
+	}
 	return el(
 		"div",
 		[
@@ -327,10 +483,11 @@ export function schedule(
 				labeled("Mês de referência", month),
 				button("Ver todas as datas", () => onMonth("")),
 			),
+			monthly,
 			...(rows.length
-				? rows.map(({ day, label, entry }) =>
-						card(
-							el("h3", [entry.title]),
+				? rows.map(({ day, label, entry }) => {
+						const row = card(
+							el("h3", [entry.title], { tabindex: "-1" }),
 							hint(
 								`${label} · ${labelDate(day)}${entry.status !== "done" && day < localDay() ? " · Atrasada" : ""}`,
 							),
@@ -339,8 +496,10 @@ export function schedule(
 									editItem(ctx, entry.kind, entry.parent, entry, true),
 								),
 							),
-						),
-					)
+						);
+						row.dataset.calendarDay = day;
+						return row;
+					})
 				: [
 						hint(
 							"Sem datas planejadas para este período. Adicione datas ao editar uma aula, atividade ou plano.",
@@ -349,6 +508,39 @@ export function schedule(
 		],
 		{ class: "study-stack" },
 	);
+}
+
+export function agenda(ctx: ViewsContext) {
+	const today = localDay();
+	const rows = calendar(ctx.data()).filter(
+		({ day, entry }) => day >= today && entry.status !== "done",
+	);
+	return rows.length
+		? el(
+				"ul",
+				rows.map(({ day, label, entry }) =>
+					el(
+						"li",
+						[
+							el("strong", [entry.title]),
+							hint(`${labelDate(day)} · ${label}`),
+							actions(
+								...(trackable(entry)
+									? [button("Abrir atividade", () => ctx.open(entry.id))]
+									: []),
+								button("Reagendar", () =>
+									editItem(ctx, entry.kind, entry.parent, entry, true),
+								),
+							),
+						],
+						{ class: "agenda-row" },
+					),
+				),
+				{ class: "agenda-list" },
+			)
+		: hint(
+				"Não há compromissos futuros. Você pode definir datas ao editar um plano ou atividade.",
+			);
 }
 
 export function goalsView(ctx: ViewsContext) {
@@ -392,13 +584,33 @@ export function stats(ctx: ViewsContext) {
 	const data = ctx.data();
 	const studiedMs = data.sessions.reduce((sum, s) => sum + s.elapsed, 0);
 	const modules = data.items.filter((x) => !trackable(x));
+	const today = new Date();
+	const monday = new Date(today);
+	monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+	const first = new Date(today.getFullYear(), today.getMonth(), 1);
+	const range = (date: Date, name: string) => {
+		const since = localDay(date.getTime());
+		const time = data.sessions
+			.filter((row) => localDay(row.ended) >= since)
+			.reduce((sum, row) => sum + row.elapsed, 0);
+		const done = data.completions.filter(
+			(row) => localDay(row.at) >= since,
+		).length;
+		return el("div", [
+			el("strong", [name]),
+			hint(`${Math.floor(time / 60000)} min · ${done} concluída(s)`),
+		]);
+	};
 	const progressRows = modules.map((entry) => {
 		const summary = progress(data, entry.id);
-		return progressBar(
+		const bar = progressBar(
 			summary.done,
 			summary.total,
 			`${kindName[entry.kind]} · ${entry.title}`,
 		);
+		if (entry.kind !== "area" && entry.kind !== "trail")
+			bar.classList.add("progress-detail");
+		return bar;
 	});
 	const history = [
 		...data.sessions.map((s) => ({
@@ -412,11 +624,33 @@ export function stats(ctx: ViewsContext) {
 	].sort((a, b) => b.at - a.at);
 	return grid(
 		card(
+			el("h3", ["Evolução por período"]),
+			range(today, "Hoje"),
+			range(monday, "Semana"),
+			range(first, "Mês"),
+		),
+		card(
 			el("h3", ["Progresso por nível"]),
 			hint(
 				`${Math.floor(studiedMs / 60_000)} min registrados · ${data.completions.length} conclusões únicas`,
 			),
-			...progressRows,
+			...progressRows.filter(
+				(row) => !row.classList.contains("progress-detail"),
+			),
+			details(
+				"Ver etapas e módulos",
+				...progressRows.filter((row) =>
+					row.classList.contains("progress-detail"),
+				),
+			),
+		),
+		card(
+			el("h3", ["Cumprimento de metas"]),
+			...(data.goals.length
+				? data.goals.map((goal) =>
+						progressBar(goalProgress(data, goal), goal.target, goal.title),
+					)
+				: [hint("Nenhuma meta cadastrada.")]),
 		),
 		card(
 			el("h3", ["Histórico recente"]),

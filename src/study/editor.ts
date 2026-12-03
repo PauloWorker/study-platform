@@ -123,6 +123,7 @@ export function quickPlan(
 	ctx: EditorContext,
 	advanced: () => void,
 	focusPlan: (id: string) => void,
+	selectedArea = "",
 ) {
 	const areas = ctx.data().items.filter((x) => x.kind === "area");
 	if (!areas.length) {
@@ -163,6 +164,7 @@ export function quickPlan(
 						select(
 							"area",
 							areas.map((x) => [x.id, x.title]),
+							selectedArea,
 						),
 					),
 					labeled("Data inicial", dateField("date", localDay())),
@@ -379,12 +381,32 @@ export function editItem(
 	);
 }
 
-export function studyMaterials(ctx: EditorContext, id: string) {
+export function studyMaterials(
+	ctx: EditorContext,
+	id: string,
+	focus = false,
+	editContext = ctx,
+) {
 	const target = lookup(ctx.data(), id);
 	if (!target) return;
-	const update = async (apply: (entry: Item) => void) => {
-		if (await ctx.modify((data) => apply(lookupRequired(data, id))))
-			studyMaterials(ctx, id);
+	const update = async (
+		apply: (entry: Item) => void,
+		submitted?: HTMLFormElement,
+	) => {
+		if (await ctx.modify((data) => apply(lookupRequired(data, id)))) {
+			submitted?.dispatchEvent(new Event("study:draft-clear"));
+			studyMaterials(ctx, id, focus, editContext);
+		}
+	};
+	const cancelForm = (fields: HTMLFormElement) => () => {
+		if (!focus) return ctx.close();
+		fields.reset();
+		fields.dispatchEvent(new Event("study:draft-clear"));
+		const parent = fields.closest("details");
+		if (parent) {
+			parent.open = false;
+			parent.querySelector("summary")?.focus();
+		}
 	};
 	const attachments = target.materials.map((material) => {
 		const url = safeUrl(material.url);
@@ -459,7 +481,7 @@ export function studyMaterials(ctx: EditorContext, id: string) {
 			{ class: "study-separator" },
 		);
 	});
-	const close = closeButton(ctx);
+	const close = focus ? null : closeButton(ctx);
 	const addMedia = form(
 		ctx,
 		"Adicionar material",
@@ -467,13 +489,15 @@ export function studyMaterials(ctx: EditorContext, id: string) {
 			const url = safeUrl(getData(fields, "url"));
 			if (!url)
 				throw new Error("Use um endereço HTTP ou HTTPS sem credenciais.");
-			await update((entry) =>
-				entry.materials.push({
-					id: newId(),
-					title: getData(fields, "title"),
-					kind: getData(fields, "kind") as Item["materials"][number]["kind"],
-					url,
-				}),
+			await update(
+				(entry) =>
+					entry.materials.push({
+						id: newId(),
+						title: getData(fields, "title"),
+						kind: getData(fields, "kind") as Item["materials"][number]["kind"],
+						url,
+					}),
+				fields,
 			);
 		},
 		[
@@ -486,29 +510,38 @@ export function studyMaterials(ctx: EditorContext, id: string) {
 				input("url", "", { type: "url", required: "", maxlength: "2048" }),
 			),
 		],
+		() => cancelForm(addMedia)(),
 	);
 	const addCheck = form(
 		ctx,
 		"Adicionar ao checklist",
 		async (fields) => {
-			await update((entry) =>
-				entry.checklist.push({
-					id: newId(),
-					title: getData(fields, "title"),
-					checked: false,
-				}),
+			await update(
+				(entry) =>
+					entry.checklist.push({
+						id: newId(),
+						title: getData(fields, "title"),
+						checked: false,
+					}),
+				fields,
 			);
 		},
 		[labeled("Novo item do checklist", textField("title", "", true))],
+		() => cancelForm(addCheck)(),
 	);
 	const studyText = [
-		target.objective,
-		target.description,
-		target.content,
-		target.notes,
+		["Objetivo", target.objective],
+		["Descrição", target.description],
+		["Conteúdo", target.content],
+		["Anotações", target.notes],
 	]
-		.filter(Boolean)
-		.map((x) => el("p", [x], { class: "study-text" }));
+		.filter(([, text]) => text)
+		.map(([label, text]) =>
+			el("section", [
+				el(focus ? "h2" : "h3", [label]),
+				el("p", [text], { class: "study-text" }),
+			]),
+		);
 	const status = select(
 		"status",
 		states.map((x) => [x, statusName[x]]),
@@ -517,7 +550,7 @@ export function studyMaterials(ctx: EditorContext, id: string) {
 	status.addEventListener("change", () => {
 		const next = status.value as Status;
 		status.value = target.status;
-		ctx.move(id, next, () => studyMaterials(ctx, id));
+		ctx.move(id, next, () => studyMaterials(ctx, id, focus, editContext));
 	});
 	const dates = [
 		target.started === null
@@ -535,13 +568,14 @@ export function studyMaterials(ctx: EditorContext, id: string) {
 	);
 
 	const studyActions = actions(
-		...(target.status === "done" && !reviewDue(target)
+		...(ctx.data().active?.activity === target.id ||
+		(target.status === "done" && !reviewDue(target))
 			? []
 			: [
 					button(
 						"Iniciar ou retomar sessão",
 						() => {
-							ctx.close();
+							if (!focus) ctx.close();
 							ctx.start(id);
 						},
 						true,
@@ -563,17 +597,31 @@ export function studyMaterials(ctx: EditorContext, id: string) {
 				),
 				labeled("Estado do estudo", status),
 				studyActions,
-				el("h3", ["Materiais"]),
+				...(focus && target.status !== "done"
+					? [
+							actions(
+								button(
+									"Concluir atividade",
+									() =>
+										ctx.move(id, "done", () =>
+											studyMaterials(ctx, id, focus, editContext),
+										),
+									true,
+								),
+							),
+						]
+					: []),
+				el(focus ? "h2" : "h3", ["Materiais"]),
 				...attachments,
 				details("Novo material", addMedia),
-				el("h3", ["Checklist"]),
+				el(focus ? "h2" : "h3", ["Checklist"]),
 				...checklist,
 				details("Novo item", addCheck),
 				actions(
 					button("Editar conteúdo", () =>
-						editItem(ctx, target.kind, target.parent, target),
+						editItem(editContext, target.kind, target.parent, target),
 					),
-					close,
+					...(close ? [close] : []),
 				),
 			],
 			{ class: "study-stack" },

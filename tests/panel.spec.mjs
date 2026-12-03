@@ -25,11 +25,11 @@ for (const [width, height] of sizes) {
 			if ((await toggle.getAttribute("aria-expanded")) === "false")
 				await toggle.click();
 			const link = page
-				.getByRole("navigation")
+				.getByRole("navigation", { name: "Navegação principal" })
 				.getByRole("link", { name, exact: true });
-			const target = await link.getAttribute("href");
+			await expect(link).toBeVisible();
 			await link.click();
-			await expect(page.locator(target)).toBeInViewport();
+			await expect(page.locator("#page-title")).toBeInViewport();
 			expect(
 				await page.evaluate(
 					() => document.documentElement.scrollWidth <= innerWidth,
@@ -42,7 +42,7 @@ test("preferência automática, escolha explícita e persistência", async ({
 	page,
 }) => {
 	await page.emulateMedia({ colorScheme: "dark" });
-	await page.goto("./");
+	await page.goto("./#/configuracoes/aparencia");
 	const root = page.locator("html");
 	await expect(root).toHaveAttribute("data-theme", "dark");
 	await page.emulateMedia({ colorScheme: "light" });
@@ -61,7 +61,10 @@ test("emulação móvel com toque e alta densidade", async ({
 	const page = await ctx.newPage();
 	await page.goto(baseURL);
 	await page.getByRole("button", { name: "Menu de navegação" }).tap();
-	await page.getByRole("navigation").getByText("Configurações").tap();
+	await page
+		.getByRole("navigation", { name: "Navegação principal" })
+		.getByText("Configurações")
+		.tap();
 	await expect(page.locator("#theme")).toBeInViewport();
 	expect(await page.evaluate(() => devicePixelRatio)).toBeGreaterThan(1);
 	await ctx.close();
@@ -85,7 +88,7 @@ test("ampliação e teclado", async ({ page }) => {
 for (const theme of ["light", "dark", "aero-light", "aero-dark"]) {
 	test(`acessibilidade inicial ${theme}`, async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: "reduce" });
-		await page.goto("./");
+		await page.goto("./#/configuracoes/aparencia");
 		await page
 			.getByLabel(theme.startsWith("aero") ? "Prévia visual" : "Tema do painel")
 			.selectOption(theme);

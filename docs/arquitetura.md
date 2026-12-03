@@ -97,3 +97,7 @@ O servidor obtém a identidade da sessão, valida propriedade e autorização em
 O Kanban, o calendário e as recomendações consultam a mesma coleção de itens. Pré-requisitos podem apontar para aulas ou atividades existentes e são herdados pela hierarquia. O grafo rejeita ciclos, e a movimentação que ignora um pré-requisito exige confirmação. Concluir uma atividade registra no máximo um evento `activity.completed` por identificador. Excluir uma árvore limpa referências e metas vinculadas. O histórico registrado mantém o rótulo salvo no momento do estudo.
 
 Uma sessão usa timestamps e acumula apenas trechos em execução. A suspensão conta como tempo corrido até a próxima pausa. As metas de tempo atribuem o total da sessão ao período de encerramento. Metas de conclusão usam a primeira conclusão registrada. O backup exporta uma sessão ativa como pausada e preserva o tempo acumulado. A importação valida versão, referências, tipos e limite de 4 MB antes de pedir confirmação. Vídeos e documentos abrem por links externos, e imagens só carregam após solicitação.
+
+### Navegação a partir da Etapa 03.1
+
+O App Shell usa fragmentos e um roteador nativo para identificar a página, atualizar a navegação e transferir o foco. O controlador de estudos mantém o repositório e o relógio compartilhados e atualiza as visualizações conforme a rota e a revisão dos dados. As preferências de apresentação são independentes das preferências de aparência. As regras de experiência estão em [UX/UI](ux-ui.md).
