@@ -1,16 +1,26 @@
-import { actions, button, el, hint, input, labeled } from "./dom.js";
-import { editItem, quickPlan } from "./editor.js";
-import { empty, localDay, type StudyData } from "./model.js";
+import { currentRoute, go, routeEvent } from "../ui/router.js";
+import {
+	actions,
+	button,
+	el,
+	hint,
+	input,
+	labeled,
+	progressBar,
+} from "./dom.js";
+import { editItem, quickPlan, studyMaterials } from "./editor.js";
+import { empty, localDay, trackable, type StudyData } from "./model.js";
 import { chain, lookup, missing } from "./planning.js";
 import { elapsed, timer, transition } from "./progress.js";
 import { localRepository, type StudyRepository } from "./repository.js";
 import { maxBackupBytes, parseBackup } from "./validation.js";
 import {
+	agenda,
 	board,
 	filterFields,
 	goalsView,
 	plans,
-	recommended,
+	home,
 	schedule,
 	stats,
 	type Filters,
@@ -18,6 +28,12 @@ import {
 } from "./views.js";
 
 const find = (id: string) => document.getElementById(id);
+const primary = find("home-primary"),
+	today = find("home-today"),
+	daily = find("home-daily");
+const agendaList = find("agenda-list"),
+	focusBody = find("focus-body"),
+	planTools = find("plan-tools");
 const dialog = document.querySelector<HTMLDialogElement>("#study-dialog");
 const dialogTitle = find("study-dialog-title"),
 	dialogBody = find("study-dialog-body"),
@@ -34,6 +50,12 @@ const goals = find("goals"),
 	message = find("study-message");
 
 if (
+	primary &&
+	today &&
+	daily &&
+	agendaList &&
+	focusBody &&
+	planTools &&
 	dialog &&
 	dialogTitle &&
 	dialogBody &&
@@ -51,8 +73,61 @@ if (
 ) {
 	let data = empty();
 	let repository: StudyRepository;
+	let query = "";
+	let ready = false;
+	let focusItem = "";
+	let returnPage = currentRoute().page === "estudos" ? "#/estudos" : "#/inicio";
+	let loadedFocus = "";
+	let loadedFocusRevision = -1;
+	const focusDrafts = new Map<string, Map<number, Record<string, string>>>();
+	const saveDraft = (event: Event) => {
+		const field = event.target;
+		if (
+			!(
+				field instanceof HTMLInputElement ||
+				field instanceof HTMLSelectElement ||
+				field instanceof HTMLTextAreaElement
+			)
+		)
+			return;
+		const form = field.form;
+		if (!form || !field.name || !focusItem) return;
+		const forms = [...(focusBody?.querySelectorAll("form") ?? [])];
+		const drafts =
+			focusDrafts.get(focusItem) ?? new Map<number, Record<string, string>>();
+		const index = forms.indexOf(form);
+		drafts.set(index, { ...drafts.get(index), [field.name]: field.value });
+		if (!focusDrafts.has(focusItem) && focusDrafts.size >= 20) {
+			const oldest = focusDrafts.keys().next().value;
+			if (oldest) focusDrafts.delete(oldest);
+		}
+		focusDrafts.set(focusItem, drafts);
+		updateDraftWarning();
+	};
+	focusBody.addEventListener("input", saveDraft);
+	focusBody.addEventListener("change", saveDraft);
 	let month = localDay().slice(0, 7);
 	let timerOutput: HTMLOutputElement | null = null;
+	let modalDirty = false;
+	const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+		if (!modalDirty && focusDrafts.size === 0) return;
+		event.preventDefault();
+		event.returnValue = true;
+	};
+	const updateDraftWarning = () => {
+		if (modalDirty || focusDrafts.size)
+			window.addEventListener("beforeunload", warnBeforeUnload);
+		else window.removeEventListener("beforeunload", warnBeforeUnload);
+	};
+	dialog.addEventListener("input", () => {
+		modalDirty = true;
+		updateDraftWarning();
+	});
+	dialog.addEventListener("close", () => {
+		modalDirty = false;
+		updateDraftWarning();
+	});
+
 	const expanded = new Set<string>();
 	const filters: Filters = {
 		area: "",
@@ -118,15 +193,26 @@ if (
 			),
 		);
 	};
+	const renderPlans = () =>
+		list.replaceChildren(
+			plans(ctx, expanded, query, currentRoute().page === "faculdade"),
+		);
 	const openPlan = (id: string) => {
 		const entry = lookup(data, id);
 		if (entry)
 			for (const ancestor of chain(data, entry)) expanded.add(ancestor.id);
-		list?.replaceChildren(plans(ctx, expanded));
-		const target = list.querySelector<HTMLElement>(
-			`[data-item="${id}"] summary`,
-		);
-		target?.focus();
+		expanded.add(id);
+		search.value = query = "";
+		if (currentRoute().page === "inicio") return;
+		renderPlans();
+		list.querySelector<HTMLElement>(`[data-item="${id}"] summary`)?.focus();
+	};
+	const openFocus = (id: string) => {
+		if (currentRoute().page !== "foco")
+			returnPage = location.hash.startsWith("#/") ? location.hash : "#/inicio";
+		const exit = find("focus-exit");
+		exit?.setAttribute("href", returnPage);
+		go("foco", id);
 	};
 	const ctx: ViewsContext = {
 		data: () => data,
@@ -135,7 +221,20 @@ if (
 		modify,
 		error: showError,
 		ask: confirmChange,
-		quick: () => quickPlan(ctx, () => editItem(ctx, "trail", ""), openPlan),
+		open: openFocus,
+		quick: () =>
+			quickPlan(
+				ctx,
+				() => editItem(ctx, "trail", ""),
+				openPlan,
+				currentRoute().page === "faculdade"
+					? data.items.find(
+							(item) =>
+								item.kind === "area" &&
+								item.title.toLowerCase() === "faculdade",
+						)?.id
+					: undefined,
+			),
 		move: (id, status, after) => {
 			const entry = lookup(data, id);
 			if (!entry) return;
@@ -146,6 +245,7 @@ if (
 					"Status atualizado.",
 				);
 				if (ok && !override) after?.();
+				if (ok && override) renderFocus(true);
 				return ok;
 			};
 			if (status !== "todo" && pending.length) {
@@ -162,20 +262,145 @@ if (
 
 		start: (id) => {
 			if (data.active?.activity === id) {
-				session.scrollIntoView({ block: "center" });
-				session.querySelector<HTMLButtonElement>("button")?.focus();
+				openFocus(id);
 				return;
 			}
 			void modify((d) => timer(d, "start", id), "Sessão iniciada.").then(
 				(ok) => {
 					if (ok) {
-						session.scrollIntoView({ block: "center" });
-						session.querySelector<HTMLButtonElement>("button")?.focus();
+						openFocus(id);
+						renderFocus();
 					}
 				},
 			);
 		},
 	};
+	const search = input("search", "", {
+		type: "search",
+		placeholder: "Buscar pelo título",
+	});
+	search.addEventListener("input", () => {
+		query = search.value;
+		renderPlans();
+	});
+	planTools.replaceChildren(
+		actions(
+			button("Novo plano", ctx.quick, true),
+			button("Nova atividade", () => {
+				const trails = data.items.filter((item) => item.kind === "trail");
+				if (trails.length) editItem(ctx, "activity", trails[0].id);
+				else ctx.quick();
+			}),
+			button("Nova área", () => editItem(ctx, "area", "")),
+		),
+		labeled("Buscar nos estudos", search),
+	);
+
+	function renderFocus(force = false) {
+		const { page, activity } = currentRoute();
+		if (page !== "foco" || !ready) return;
+		const entry = lookup(data, activity);
+		const heading = find("page-title");
+		if (heading) heading.textContent = entry?.title ?? "Atividade indisponível";
+		if (!entry || !trackable(entry)) {
+			focusItem = loadedFocus = "";
+			focusBody?.replaceChildren(
+				hint("A atividade foi removida ou o endereço está incorreto."),
+			);
+			return;
+		}
+		focusItem = entry.id;
+		if (
+			!force &&
+			loadedFocus === focusItem &&
+			loadedFocusRevision === data.revision
+		)
+			return;
+		loadedFocus = focusItem;
+		loadedFocusRevision = data.revision;
+		const path = chain(data, entry);
+		const trail = path.find((item) => item.kind === "trail");
+		const related = data.items.filter(
+			(item) =>
+				trackable(item) &&
+				(item.parent === entry.parent ||
+					(trail &&
+						chain(data, item).some((parent) => parent.id === trail.id))),
+		);
+		const index = related.findIndex((item) => item.id === activity);
+		const previous = related[index - 1],
+			next = related[index + 1];
+		const locationLine = el(
+			"nav",
+			[
+				el("a", ["Meus estudos"], { href: "#/estudos" }),
+				...path.map((item) => el("span", [item.title])),
+			],
+			{ class: "breadcrumbs", "aria-label": "Localização na trilha" },
+		);
+		const done = entry.checklist.filter((item) => item.checked).length;
+		const footer = actions(
+			...(previous
+				? [el("a", ["Atividade anterior"], { href: `#/foco/${previous.id}` })]
+				: []),
+			...(next
+				? [el("a", ["Próxima atividade"], { href: `#/foco/${next.id}` })]
+				: []),
+		);
+		const focusContext = {
+			...ctx,
+			close: () => {},
+			dialog: (_title: string, ...body: Node[]) => {
+				focusBody?.replaceChildren(
+					locationLine,
+					...(entry.checklist.length
+						? [progressBar(done, entry.checklist.length, "Checklist")]
+						: []),
+					...body,
+					footer,
+					el("details", [
+						el("summary", ["Assistente IA"]),
+						hint("Ajuda contextual indisponível nesta etapa."),
+					]),
+				);
+				const drafts = focusDrafts.get(entry.id);
+				const forms = [...(focusBody?.querySelectorAll("form") ?? [])];
+				forms.forEach((form, i) => {
+					const saved = drafts?.get(i);
+					const disclosure = form.closest("details");
+					if (saved && disclosure) disclosure.open = true;
+					if (saved)
+						for (const [key, value] of Object.entries(saved)) {
+							const field = form.elements.namedItem(key);
+							if (
+								field instanceof HTMLInputElement ||
+								field instanceof HTMLSelectElement
+							)
+								field.value = value;
+						}
+					form.addEventListener("study:draft-clear", () => {
+						const current = focusDrafts.get(entry.id);
+						current?.delete(i);
+						if (current?.size === 0) focusDrafts.delete(entry.id);
+						updateDraftWarning();
+					});
+				});
+			},
+		};
+		studyMaterials(focusContext, entry.id, true, {
+			...ctx,
+			close: () => {
+				ctx.close();
+				renderFocus(true);
+			},
+		});
+	}
+	window.addEventListener(routeEvent, () => {
+		if (!ready) return;
+		render();
+		renderFocus();
+	});
+
 	const renderDates = () =>
 		dates.replaceChildren(
 			schedule(ctx, month, (value) => {
@@ -221,13 +446,16 @@ if (
 				);
 				if (ok && action !== "finish")
 					session.querySelector<HTMLButtonElement>("button")?.focus();
-				if (ok && action === "finish")
-					document.getElementById("inicio")?.scrollIntoView();
+				if (ok && action === "finish") find("page-title")?.focus();
 			});
 		session.replaceChildren(
 			el("div", [
-				el("strong", [active.label]),
-				hint(paused ? "Sessão pausada" : "Sessão em andamento"),
+				el("a", [active.label], {
+					"aria-label": `${paused ? "Sessão pausada" : "Sessão em andamento"} · ${active.label}`,
+					href: `#/foco/${active.activity}`,
+					class: "session-link",
+					title: paused ? "Sessão pausada" : "Sessão em andamento",
+				}),
 			]),
 			timerOutput,
 			actions(
@@ -237,7 +465,7 @@ if (
 		);
 		renderClock();
 	};
-	let rendered = { items: "", data: "", goals: "", active: "" };
+	const rendered = new Map<string, string>();
 	function render() {
 		const focused = document.activeElement;
 		const name =
@@ -248,27 +476,35 @@ if (
 			focused instanceof HTMLElement
 				? focused.closest("#plans,#board,#recommendations,#goals")
 				: null;
-		const keys = {
-			items: JSON.stringify(data.items),
-			data: JSON.stringify([data.sessions, data.completions]),
-			goals: JSON.stringify(data.goals),
-			active: data.active?.activity ?? "",
-		};
-		const itemsChanged = keys.items !== rendered.items;
-		const historyChanged = keys.data !== rendered.data;
-		if (itemsChanged || keys.active !== rendered.active)
-			rec?.replaceChildren(...recommended(ctx));
-		if (itemsChanged) {
-			list?.replaceChildren(plans(ctx, expanded));
-			fields?.replaceChildren(...filterFields(ctx, filters, renderBoard));
-			renderBoard();
-			renderDates();
+		const { page } = currentRoute();
+		const token = String(data.revision);
+		if (rendered.get(page) !== token) {
+			if (page === "inicio") {
+				const content = home(ctx);
+				primary?.replaceChildren(content.primary);
+				today?.replaceChildren(content.today);
+				daily?.replaceChildren(content.daily);
+				rec?.replaceChildren(...content.alternatives);
+				find("recomendacoes")?.toggleAttribute(
+					"data-empty",
+					!content.alternatives.length,
+				);
+			}
+			if (page === "estudos" || page === "faculdade") renderPlans();
+			if (page === "planejamento/kanban") {
+				fields?.replaceChildren(...filterFields(ctx, filters, renderBoard));
+				renderBoard();
+			}
+			if (page === "planejamento/calendario") renderDates();
+			if (page === "planejamento/agenda")
+				agendaList?.replaceChildren(agenda(ctx));
+			if (page === "planejamento/metas") goals?.replaceChildren(goalsView(ctx));
+			if (page === "progresso") statistics?.replaceChildren(stats(ctx));
+			rendered.set(page, token);
+			if (page === "estudos") rendered.delete("faculdade");
+			if (page === "faculdade") rendered.delete("estudos");
 		}
-		if (itemsChanged || historyChanged || keys.goals !== rendered.goals)
-			goals?.replaceChildren(goalsView(ctx));
-		if (itemsChanged || historyChanged) statistics?.replaceChildren(stats(ctx));
 		renderSession();
-		rendered = keys;
 		if (name && group && focused && !focused.isConnected)
 			[...group.querySelectorAll<HTMLElement>("[aria-label]")]
 				.find((x) => x.getAttribute("aria-label") === name)
@@ -335,7 +571,9 @@ if (
 		.then(async (connection) => {
 			repository = connection;
 			data = await repository.read();
+			ready = true;
 			render();
+			renderFocus();
 			backups.replaceChildren(
 				button("Exportar backup", () => void download()),
 				labeled("Importar backup JSON", upload),
@@ -348,6 +586,7 @@ if (
 					if (newer.revision > data.revision) {
 						data = newer;
 						render();
+						renderFocus();
 					}
 				} catch (error) {
 					showError(error);
@@ -359,6 +598,6 @@ if (
 				"O armazenamento de estudos está indisponível. Recarregue ou verifique as permissões do navegador.",
 				true,
 			);
-			rec?.replaceChildren(hint("Não foi possível abrir seus estudos."));
+			primary?.replaceChildren(hint("Não foi possível abrir seus estudos."));
 		});
 }

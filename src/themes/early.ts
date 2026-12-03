@@ -26,6 +26,10 @@ try {
 		/^#[0-9a-f]{6}$/i.test(saved.accent)
 	) {
 		root.style.setProperty("--accent-input", saved.accent);
+		root.toggleAttribute(
+			"data-custom-accent",
+			saved.accent.toLowerCase() !== "#4f9ff4",
+		);
 	}
 } catch {
 	/* Keep the CSS defaults if storage is unavailable. */

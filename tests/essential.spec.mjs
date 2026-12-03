@@ -67,24 +67,27 @@ test("navegação recolhível e abertura de atividade via teclado", async ({
 		.fill("Fundamentos de lógica");
 	await page.getByRole("button", { name: "Criar plano", exact: true }).click();
 	const activity = page
-		.locator("#recommendations")
-		.getByRole("button", { name: "Abrir atividade" });
+		.locator("#home-primary")
+		.getByRole("button", { name: "Iniciar estudo" });
 	await activity.press("Enter");
 	await expect(
-		page.getByRole("dialog", { name: "Fundamentos de lógica" }),
+		page.getByRole("heading", { name: "Fundamentos de lógica", level: 1 }),
 	).toBeVisible();
-	await page.keyboard.press("Escape");
-	await expect(page.getByRole("dialog")).toBeHidden();
-	await expect(activity).toBeFocused();
+	await expect(page.locator("#sidebar")).toBeHidden();
+	await page.getByRole("link", { name: "Sair do modo foco" }).press("Enter");
+	await expect(
+		page.getByRole("button", { name: "Continuar estudo" }),
+	).toBeVisible();
 	await page.setViewportSize({ width: 320, height: 700 });
 	await expect(toggle).toHaveAttribute("aria-expanded", "false");
 	await toggle.click();
 	await page
-		.getByRole("navigation")
-		.getByRole("link", { name: "Metas" })
+		.getByRole("navigation", { name: "Navegação principal" })
+		.getByRole("link", { name: "Planejamento" })
 		.click();
+	await page.getByRole("link", { name: "Metas" }).click();
 	await expect(page.locator("#metas")).toBeInViewport();
-	await expect(page.getByRole("navigation")).toBeHidden();
+	await expect(page.locator("#sidebar")).toBeHidden();
 });
 
 test("tema automático e movimento reduzido prevalece nos efeitos", async ({
@@ -97,13 +100,11 @@ test("tema automático e movimento reduzido prevalece nos efeitos", async ({
 	await page.emulateMedia({ colorScheme: "dark" });
 	await expect(root).toHaveAttribute("data-theme", "dark");
 	await page.getByLabel("Efeitos visuais").selectOption("full");
-	await expect(
-		page.getByRole("button", { name: "Criar primeiro plano" }),
-	).toHaveCSS("transition-duration", "0s");
+	await expect(page.getByRole("button", { name: "Salvar paleta" })).toHaveCSS(
+		"transition-duration",
+		"0s",
+	);
 	await page.getByLabel("Efeitos visuais").selectOption("economy");
 	await expect(root).toHaveAttribute("data-effects", "economy");
-	await expect(page.locator(".card").first()).toHaveCSS(
-		"backdrop-filter",
-		"none",
-	);
+	await expect(page.locator("#aparencia")).toHaveCSS("backdrop-filter", "none");
 });

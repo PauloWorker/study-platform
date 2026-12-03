@@ -1,5 +1,12 @@
 # Histórico
 
+## Etapa 03.1 · Experiência do estudante
+
+- Navegação por páginas, atalhos móveis e compatibilidade com endereços antigos.
+- Início reorganizado, busca hierárquica em Estudos, planejamento em subdivisões e configurações separadas.
+- Modo Foco com trilha, conteúdo, materiais, checklist e sessão compartilhada.
+- Blue Focus, preferências de apresentação e critérios permanentes de UX/UI.
+
 ## 0.3.0 · 2026-12-02
 
 - Planos rápidos e avançados, árvore de estudos, materiais, checklists e recomendações.

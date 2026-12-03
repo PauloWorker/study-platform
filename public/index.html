@@ -14,6 +14,7 @@
     <script src="js/themes/early.js"></script>
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="js/ui/main.js"></script>
+    <script type="module" src="js/ui/router.js"></script>
     <script type="module" src="js/study/app.js"></script>
   </head>
   <body>
@@ -30,126 +31,338 @@
             aria-label="Menu de navegação"
             hidden
           >
-            ☰
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
           </button>
-          <a class="brand" href="#inicio"
-            ><span aria-hidden="true">▤</span>Caderno</a
+          <a class="brand" href="#/inicio"
+            ><svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M3 5h7a2 2 0 0 1 2 2v13a3 3 0 0 0-3-3H3zm18 0h-7a2 2 0 0 0-2 2v13a3 3 0 0 1 3-3h6z"
+              />
+            </svg>
+            Caderno</a
           >
         </div>
-        <a class="button secondary top-settings" href="#aparencia"
-          ><span aria-hidden="true">⚙</span> Aparência</a
-        >
+        <div class="top-start">
+          <div id="session" class="study-session" hidden></div>
+          <a
+            class="button secondary top-settings"
+            href="#/configuracoes/aparencia"
+            aria-label="Aparência"
+            ><svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 7h16M4 17h16m-11-3v6m6-16v6" />
+            </svg>
+            <span>Aparência</span></a
+          >
+        </div>
       </header>
       <aside id="sidebar" class="sidebar" aria-label="Menu">
         <nav aria-label="Navegação principal">
           <div class="nav-group">
-            <p>ESTUDO</p>
-            <a class="nav-item" href="#inicio"
-              ><span aria-hidden="true">⌂</span><span>Início</span></a
-            ><a class="nav-item" href="#meus-estudos"
-              ><span aria-hidden="true">▤</span><span>Meus estudos</span></a
-            ><a class="nav-item" href="#metas"
-              ><span aria-hidden="true">◎</span><span>Metas</span></a
-            ><a class="nav-item" href="#kanban"
-              ><span aria-hidden="true">▥</span><span>Kanban</span></a
-            ><a class="nav-item" href="#calendario"
-              ><span aria-hidden="true">▦</span><span>Calendário</span></a
-            ><a class="nav-item" href="#estatisticas"
-              ><span aria-hidden="true">▧</span><span>Estatísticas</span></a
+            <a class="nav-item" href="#/inicio" data-nav="inicio"
+              ><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.65"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m3 10 9-7 9 7v10h-7v-6h-4v6H3z" /></svg
+              ><span>Início</span></a
+            >
+            <a class="nav-item" href="#/estudos" data-nav="estudos"
+              ><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.65"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M3 5h7a2 2 0 0 1 2 2v13a3 3 0 0 0-3-3H3zm18 0h-7a2 2 0 0 0-2 2v13a3 3 0 0 1 3-3h6z"
+                /></svg
+              ><span>Meus estudos</span></a
+            >
+            <a
+              class="nav-item"
+              href="#/planejamento/agenda"
+              data-nav="planejamento"
+              ><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.65"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm2-2v4m10-4v4M3 10h18"
+                /></svg
+              ><span>Planejamento</span></a
+            >
+            <a class="nav-item" href="#/faculdade" data-nav="faculdade"
+              ><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.65"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="m2 9 10-5 10 5-10 5zm4 2v6c5 3 7 3 12 0v-6m4-2v8"
+                /></svg
+              ><span>Faculdade</span></a
+            >
+            <a class="nav-item" href="#/progresso" data-nav="progresso"
+              ><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.65"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 3v17h17M8 16v-4m5 4V8m5 8V5" /></svg
+              ><span>Meu progresso</span></a
             >
           </div>
           <div class="nav-group">
-            <p>RECURSOS</p>
-            <span class="nav-item unavailable" aria-disabled="true"
-              ><span aria-hidden="true">✦</span><span>Assistente IA</span
-              ><small>Em breve</small></span
-            ><span class="nav-item unavailable" aria-disabled="true"
-              ><span aria-hidden="true">◈</span><span>Loja</span
-              ><small>Em breve</small></span
-            ><span class="nav-item unavailable" aria-disabled="true"
-              ><span aria-hidden="true">☆</span><span>Conquistas</span
-              ><small>Em breve</small></span
-            >
-          </div>
-          <div class="nav-group">
-            <p>CONTA</p>
-            <a class="nav-item" href="#dados"
-              ><span aria-hidden="true">▣</span><span>Dados de estudo</span></a
-            ><a class="nav-item" href="#aparencia"
-              ><span aria-hidden="true">⚙</span><span>Configurações</span></a
+            <a class="nav-item" href="#/perfil" data-nav="perfil">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.65"
+              >
+                <circle cx="12" cy="8" r="3" />
+                <path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2" /></svg
+              ><span>Perfil</span>
+            </a>
+            <a
+              class="nav-item"
+              href="#/configuracoes/aparencia"
+              data-nav="configuracoes"
+              ><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.65"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 7h16M4 17h16m-11-3v6m6-16v6" /></svg
+              ><span>Configurações</span></a
             >
           </div>
         </nav>
       </aside>
       <main id="conteudo" tabindex="-1">
-        <section id="inicio" class="hero" aria-labelledby="page-title">
-          <div class="hero-copy">
-            <p class="demo-tag">Planejamento manual</p>
-            <h1 id="page-title">O que estudar agora?</h1>
-            <p>Retome uma atividade ou escolha o próximo passo do seu plano.</p>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <div class="orbit first"></div>
-            <div class="orbit second"></div>
-            <div class="orbit third"></div>
-            <div class="art-core"></div>
-            <span class="star one">✦</span><span class="star two">✦</span
-            ><span class="star three">+</span>
-          </div>
-        </section>
         <p id="study-message" class="notice" role="status" hidden></p>
-        <div id="session" class="card study-session" hidden></div>
+        <header class="page-heading">
+          <h1 id="page-title" tabindex="-1">O que estudar agora?</h1>
+        </header>
+        <section id="inicio" class="home-primary" data-view="inicio">
+          <div id="home-primary"><p>Carregando estudos…</p></div>
+        </section>
+        <section
+          id="hoje"
+          class="study-panel"
+          data-view="inicio"
+          aria-labelledby="today-title"
+        >
+          <div class="section-title">
+            <h2 id="today-title">Hoje</h2>
+            <a href="#/planejamento/agenda">Abrir agenda</a>
+          </div>
+          <div id="home-today"></div>
+        </section>
         <section
           id="recomendacoes"
+          data-view="inicio"
           class="study-panel"
           aria-labelledby="rec-title"
         >
-          <div class="section-title"><h2 id="rec-title">Recomendações</h2></div>
-          <div id="recommendations" class="activity-grid">
-            <p>Carregando estudos…</p>
+          <div class="section-title">
+            <h2 id="rec-title">Outras recomendações</h2>
           </div>
+          <div id="recommendations" class="activity-grid"></div>
+        </section>
+        <section
+          id="home-daily-panel"
+          class="study-panel"
+          data-view="inicio"
+          aria-labelledby="home-daily-title"
+        >
+          <h2 id="home-daily-title">Progresso de hoje</h2>
+          <div id="home-daily"></div>
         </section>
         <section
           id="meus-estudos"
+          data-view="estudos faculdade"
+          hidden
           class="study-panel"
           aria-labelledby="study-title"
         >
           <div class="section-title">
-            <h2 id="study-title">Meus estudos</h2>
+            <h2 id="study-title">Trilhas e atividades</h2>
           </div>
-          <div id="plans" class=""></div>
+          <div id="plan-tools" class="study-stack"></div>
+          <div id="plans"></div>
         </section>
-        <section id="kanban" class="study-panel" aria-labelledby="kanban-title">
+        <div data-view="planejamento" hidden>
+          <nav class="route-tabs" aria-label="Ferramentas de planejamento">
+            <a href="#/planejamento/agenda" data-nav="planejamento/agenda"
+              >Agenda</a
+            ><a
+              href="#/planejamento/calendario"
+              data-nav="planejamento/calendario"
+              >Calendário</a
+            ><a href="#/planejamento/kanban" data-nav="planejamento/kanban"
+              >Kanban</a
+            ><a href="#/planejamento/metas" data-nav="planejamento/metas"
+              >Metas</a
+            >
+          </nav>
+        </div>
+        <section
+          id="agenda"
+          data-view="planejamento/agenda"
+          hidden
+          class="study-panel"
+          aria-labelledby="agenda-title"
+        >
+          <h2 id="agenda-title">Próximos compromissos</h2>
+          <div id="agenda-list"></div>
+        </section>
+        <section
+          id="kanban"
+          data-view="planejamento/kanban"
+          hidden
+          class="study-panel"
+          aria-labelledby="kanban-title"
+        >
           <div class="section-title"><h2 id="kanban-title">Kanban</h2></div>
           <div id="board-filters" class="study-fields"></div>
           <div id="board" class="study-board"></div>
         </section>
         <section
           id="calendario"
+          data-view="planejamento/calendario"
+          hidden
           class="study-panel"
           aria-labelledby="calendar-title"
         >
           <div class="section-title">
             <h2 id="calendar-title">Calendário</h2>
           </div>
-          <div id="schedule" class=""></div>
+          <div id="schedule"></div>
         </section>
-        <section id="metas" class="study-panel" aria-labelledby="goals-title">
+        <section
+          id="metas"
+          data-view="planejamento/metas"
+          hidden
+          class="study-panel"
+          aria-labelledby="goals-title"
+        >
           <div class="section-title"><h2 id="goals-title">Metas</h2></div>
-          <div id="goals" class=""></div>
+          <div id="goals"></div>
         </section>
         <section
           id="estatisticas"
+          data-view="progresso"
+          hidden
           class="study-panel"
           aria-labelledby="progress-title"
         >
           <div class="section-title">
             <h2 id="progress-title">Progresso e histórico</h2>
           </div>
-          <div id="stats" class=""></div>
+          <div id="stats"></div>
+        </section>
+        <div data-view="configuracoes" hidden>
+          <nav class="route-tabs" aria-label="Categorias de configurações">
+            <a
+              href="#/configuracoes/aparencia"
+              data-nav="configuracoes/aparencia"
+              >Aparência</a
+            ><a href="#/configuracoes/estudo" data-nav="configuracoes/estudo"
+              >Preferências de estudo</a
+            ><a href="#/configuracoes/dados" data-nav="configuracoes/dados"
+              >Dados e backup</a
+            ><a href="#/configuracoes/sobre" data-nav="configuracoes/sobre"
+              >Sobre</a
+            >
+          </nav>
+        </div>
+        <section
+          class="card settings"
+          data-view="configuracoes/estudo"
+          hidden
+          aria-labelledby="study-pref-heading"
+        >
+          <h2 id="study-pref-heading">Apresentação</h2>
+          <label for="presentation">Quantidade de informações</label>
+          <select id="presentation">
+            <option value="simple">Simples</option>
+            <option value="balanced" selected>Equilibrado</option>
+            <option value="detailed">Detalhado</option>
+          </select>
+          <p class="muted">
+            Esta escolha ajusta o contexto exibido nas páginas de estudo.
+            Densidade e efeitos visuais ficam em Aparência.
+          </p>
+        </section>
+        <section
+          class="card settings"
+          data-view="configuracoes/sobre"
+          hidden
+          aria-labelledby="about-heading"
+        >
+          <h2 id="about-heading">Caderno de estudos</h2>
+          <p>
+            Planejamento e sessões de estudo neste navegador. O Caderno ainda
+            não oferece conta, login ou sincronização.
+          </p>
         </section>
         <section
           id="dados"
+          data-view="configuracoes/dados"
+          hidden
           class="card settings study-card"
           aria-labelledby="data-title"
         >
@@ -163,6 +376,8 @@
         </section>
         <section
           id="aparencia"
+          data-view="configuracoes/aparencia"
+          hidden
           class="card settings"
           aria-labelledby="settings-title"
         >
@@ -199,7 +414,7 @@
                   >Cor principal<input
                     id="accent-picker"
                     type="color"
-                    value="#bbadff" /></label
+                    value="#4f9ff4" /></label
                 ><label
                   >Código HEX<input
                     id="accent-hex"
@@ -251,7 +466,98 @@
             <p class="notice" role="status" id="notice" hidden></p>
           </form>
         </section>
+        <section id="focus-page" data-view="foco" hidden>
+          <a class="button secondary" id="focus-exit" href="#/inicio"
+            >Sair do modo foco</a
+          >
+          <div id="focus-body"></div>
+        </section>
+        <section
+          class="card settings"
+          data-view="perfil"
+          hidden
+          aria-labelledby="profile-heading"
+        >
+          <h2 id="profile-heading">Perfil deste navegador</h2>
+          <p class="muted">
+            Seus estudos e preferências ficam neste navegador.
+          </p>
+          <div class="study-actions">
+            <a class="button secondary" href="#/progresso">Ver meu progresso</a>
+            <a class="button secondary" href="#/configuracoes/dados"
+              >Dados e backup</a
+            >
+          </div>
+        </section>
+        <section data-view="404" hidden>
+          <p>O endereço pode ter mudado.</p>
+          <a href="#/inicio">Voltar ao início</a>
+        </section>
       </main>
+      <nav class="mobile-nav" aria-label="Atalhos móveis">
+        <a class="nav-item" href="#/inicio" data-nav="inicio"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m3 10 9-7 9 7v10h-7v-6h-4v6H3z" /></svg
+          ><span>Início</span></a
+        >
+        <a class="nav-item" href="#/estudos" data-nav="estudos"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M3 5h7a2 2 0 0 1 2 2v13a3 3 0 0 0-3-3H3zm18 0h-7a2 2 0 0 0-2 2v13a3 3 0 0 1 3-3h6z"
+            /></svg
+          ><span>Estudos</span></a
+        >
+        <a class="nav-item" href="#/planejamento/agenda" data-nav="planejamento"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm2-2v4m10-4v4M3 10h18"
+            /></svg
+          ><span>Agenda</span></a
+        >
+        <button
+          id="more-nav"
+          class="nav-item"
+          type="button"
+          aria-controls="sidebar"
+          aria-expanded="false"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 6h16M4 12h16M4 18h16" /></svg
+          ><span>Mais</span>
+        </button>
+      </nav>
     </div>
     <dialog
       id="study-dialog"

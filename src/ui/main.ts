@@ -67,6 +67,10 @@ if (
 			if (key !== "mode") root.dataset[key] = settings[key];
 		}
 		root.style.setProperty("--accent-input", settings.accent);
+		root.toggleAttribute(
+			"data-custom-accent",
+			settings.accent !== defaults.accent,
+		);
 	};
 	const colorError = (invalid: boolean) => {
 		if (invalid) code.setAttribute("aria-invalid", "true");
@@ -193,39 +197,4 @@ if (
 	});
 	system.addEventListener("change", apply);
 	sync();
-}
-
-const toggle = document.querySelector<HTMLButtonElement>("#nav-toggle");
-const sidebar = document.querySelector<HTMLElement>("#sidebar");
-const shell = document.querySelector<HTMLElement>(".shell");
-if (toggle && sidebar && shell) {
-	const desktop = matchMedia("(min-width:64em)");
-	let desktopOpen = true;
-	let mobileOpen = false;
-	const update = () => {
-		const open = desktop.matches ? desktopOpen : mobileOpen;
-		sidebar.hidden = !open;
-		shell.classList.toggle("nav-closed", !open);
-		toggle.setAttribute("aria-expanded", String(open));
-	};
-	toggle.hidden = false;
-	toggle.addEventListener("click", () => {
-		if (desktop.matches) desktopOpen = !desktopOpen;
-		else mobileOpen = !mobileOpen;
-		update();
-	});
-	sidebar.addEventListener("click", (event) => {
-		if (!(event.target instanceof Element)) return;
-		const destination = event.target.closest("a")?.hash;
-		if (!destination || desktop.matches) return;
-		const section = document.getElementById(destination.slice(1));
-		if (section) {
-			section.tabIndex = -1;
-			section.focus({ preventScroll: true });
-		}
-		mobileOpen = false;
-		update();
-	});
-	desktop.addEventListener("change", update);
-	update();
 }

@@ -25,18 +25,18 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: capturas-design-system
+          name: capturas-interface
           path: test-results/capturas/*.png
           if-no-files-found: ignore
 
       - name: Empacotar demonstração para o Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/study-system'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/ux-refinement'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/study-system'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/ux-refinement'
     needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
