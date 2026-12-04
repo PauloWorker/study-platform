@@ -174,11 +174,11 @@ for (const [name, width, height, count, mode, preview] of scenarios) {
 				await expect(
 					page.getByRole("button", { name: "Continuar estudo" }),
 				).toBeVisible();
+			const captureName = route.startsWith("foco/")
+				? "foco"
+				: route.replaceAll("/", "-");
 			await page.screenshot({
-				path: join(
-					folder,
-					`${name}-${route.replace(/\/.+$/, route.startsWith("foco") ? "" : "-" + route.split("/")[1])}.png`,
-				),
+				path: join(folder, `${name}-${captureName}.png`),
 				animations: "disabled",
 			});
 		}

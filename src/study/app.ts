@@ -498,6 +498,13 @@ if (
 		states.map((state) => [state, statusName[state]]),
 	);
 	const compactBoard = matchMedia("(max-width: 46em)");
+	const boardFilters =
+		document.querySelector<HTMLDetailsElement>(".board-filter");
+	const syncFilterDisclosure = () => {
+		if (boardFilters) boardFilters.open = !compactBoard.matches;
+	};
+	syncFilterDisclosure();
+	compactBoard.addEventListener("change", syncFilterDisclosure);
 	const syncBoard = () => {
 		for (const column of boardView.querySelectorAll<HTMLElement>(
 			"[data-status]",

@@ -95,3 +95,20 @@ test("rascunho anterior ao 21º continua recuperável após recarregar", async (
 	await page.goto(`./#/foco/${entries[0]}`);
 	await expect(page.getByLabel("Minhas anotações")).toHaveValue("Anotação 1");
 });
+
+test("Kanban compacto deixa as colunas acessíveis antes dos filtros", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("./#/planejamento/kanban");
+	await expect(page.getByLabel("Estado no quadro")).toBeVisible();
+	await expect(page.locator("#board-filters")).toBeHidden();
+	await page.getByText("Filtros do quadro", { exact: true }).click();
+	await expect(
+		page.getByRole("combobox", { name: "Complexidade", exact: true }),
+	).toBeVisible();
+	await page.getByLabel("Estado no quadro").selectOption("review");
+	await expect(
+		page.getByRole("region", { name: "Em revisão", exact: true }),
+	).toBeVisible();
+});
