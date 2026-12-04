@@ -63,7 +63,7 @@ test("árvore grande, busca, rascunho entre atividades e conclusão no modo foco
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("./#/estudos");
 	await seed(page);
-	await expect(page.locator("#plans [data-item]")).toHaveCount(4);
+	await expect(page.locator("#plans .catalog-link")).toHaveCount(4);
 	await page
 		.getByRole("searchbox", { name: "Buscar nos estudos" })
 		.fill("atividade 50.4");
@@ -75,6 +75,7 @@ test("árvore grande, busca, rascunho entre atividades e conclusão no modo foco
 	await expect(
 		page.getByRole("heading", { name: "Atividade 50.4", level: 1 }),
 	).toBeVisible();
+	await page.getByText("Modo edição", { exact: true }).click();
 	await page.getByText("Novo material", { exact: true }).click();
 	await page.getByLabel("Nome do material").fill("Rascunho da atividade");
 	await page.getByRole("link", { name: "Próxima atividade" }).click();

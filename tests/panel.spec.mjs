@@ -21,7 +21,7 @@ for (const [width, height] of sizes) {
 		await page.setViewportSize({ width, height });
 		await page.goto("./");
 		for (const name of ["Início", "Meus estudos", "Configurações"]) {
-			const toggle = page.getByRole("button", { name: "Menu de navegação" });
+			const toggle = page.locator("#nav-toggle:visible, #more-nav:visible");
 			if ((await toggle.getAttribute("aria-expanded")) === "false")
 				await toggle.click();
 			const link = page
@@ -43,12 +43,14 @@ test("preferência automática, escolha explícita e persistência", async ({
 }) => {
 	await page.emulateMedia({ colorScheme: "dark" });
 	await page.goto("./#/configuracoes/aparencia");
+	await page.getByText("Personalizar e restaurar").click();
 	const root = page.locator("html");
 	await expect(root).toHaveAttribute("data-theme", "dark");
 	await page.emulateMedia({ colorScheme: "light" });
 	await expect(root).toHaveAttribute("data-theme", "light");
 	await page.getByLabel("Tema do painel").selectOption("dark");
 	await page.reload();
+	await page.getByText("Personalizar e restaurar").click();
 	await expect(root).toHaveAttribute("data-theme", "dark");
 	await page.getByLabel("Tema do painel").selectOption("auto");
 	await expect(root).toHaveAttribute("data-theme", "light");
@@ -60,12 +62,12 @@ test("emulação móvel com toque e alta densidade", async ({
 	const ctx = await browser.newContext({ ...devices["Pixel 7"] });
 	const page = await ctx.newPage();
 	await page.goto(baseURL);
-	await page.getByRole("button", { name: "Menu de navegação" }).tap();
+	await page.locator("#nav-toggle:visible, #more-nav:visible").tap();
 	await page
 		.getByRole("navigation", { name: "Navegação principal" })
 		.getByText("Configurações")
 		.tap();
-	await expect(page.locator("#theme")).toBeInViewport();
+	await expect(page.locator("#appearance-previews")).toBeInViewport();
 	expect(await page.evaluate(() => devicePixelRatio)).toBeGreaterThan(1);
 	await ctx.close();
 });
@@ -89,6 +91,7 @@ for (const theme of ["light", "dark", "aero-light", "aero-dark"]) {
 	test(`acessibilidade inicial ${theme}`, async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		await page.goto("./#/configuracoes/aparencia");
+		await page.getByText("Personalizar e restaurar").click();
 		await page
 			.getByLabel(theme.startsWith("aero") ? "Prévia visual" : "Tema do painel")
 			.selectOption(theme);
@@ -126,10 +129,12 @@ for (const preview of ["aero-light", "aero-dark"]) {
 		});
 		await page.goto("./");
 		await page.getByRole("link", { name: "Aparência" }).click();
+		await page.getByText("Personalizar e restaurar").click();
 		await page.getByLabel("Prévia visual").selectOption(preview);
 		await page.getByLabel("Tamanho do texto").selectOption("extra");
 		await page.getByLabel("Código HEX").fill("#284b77");
 		await page.reload();
+		await page.getByText("Personalizar e restaurar").click();
 		await expect(page.locator("html")).toHaveAttribute("data-preview", preview);
 		await expect(page.locator("html")).toHaveCSS("font-size", "20px");
 		await expect(page.getByLabel("Código HEX")).toHaveValue("#284b77");

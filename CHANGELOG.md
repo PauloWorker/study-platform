@@ -1,5 +1,12 @@
 # Histórico
 
+## Etapa 03.2 · Redesign e responsividade
+
+- Início em regiões, biblioteca por área e trilha, agenda agrupada e estudo separado da edição.
+- Criação guiada, contexto na criação rápida, pré-requisitos pesquisáveis e recuperação de rascunhos.
+- Aparência com amostras interativas, calendário por dia e quadro adaptado ao celular.
+- Validação comparativa com dados isolados entre 0 e 500 atividades.
+
 ## Etapa 03.1 · Experiência do estudante
 
 - Navegação por páginas, atalhos móveis e compatibilidade com endereços antigos.

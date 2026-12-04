@@ -7,3 +7,5 @@ Use módulos pequenos e contratos explícitos. Mantenha a interface em portuguê
 Toda futura operação com privilégio, saldo ou recompensa exige autorização no servidor. Credenciais ficam fora do controle de versão, logs e cliente. Serviços pagos exigem autorização explícita. Nunca invente fontes ou integrações.
 
 Mantenha a identidade predominantemente azul e a navegação por páginas. Priorize a próxima ação de estudo, revele detalhes sob demanda e reutilize tokens e componentes. Valide acessibilidade, responsividade e consumo de recursos em cada alteração visual. Consulte docs/ux-ui.md.
+
+Compare capturas com a versão anterior antes de publicar mudanças visuais. Teste páginas vazias e preenchidas em celular, tablet e desktop. Use os mesmos dados fictícios e dimensões nos dois lados da comparação.

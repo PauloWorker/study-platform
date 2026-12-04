@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("cor HEX, paleta nomeada e restauração persistem", async ({ page }) => {
 	await page.goto("./#aparencia");
+	await page.getByText("Personalizar e restaurar").click();
 	const code = page.getByLabel("Código HEX");
 	const palette = page.getByRole("combobox", { name: "Paleta", exact: true });
 	await code.fill("#xyzxyz");
@@ -22,6 +23,7 @@ test("cor HEX, paleta nomeada e restauração persistem", async ({ page }) => {
 	await page.getByLabel("Efeitos visuais").selectOption("full");
 	await page.getByLabel("Prévia visual").selectOption("aero-dark");
 	await page.reload();
+	await page.getByText("Personalizar e restaurar").click();
 	const root = page.locator("html");
 	await expect(code).toHaveValue("#1675d1");
 	for (const [key, value] of Object.entries({
@@ -39,6 +41,7 @@ test("cor HEX, paleta nomeada e restauração persistem", async ({ page }) => {
 		page.getByRole("status").filter({ hasText: "Aparência padrão restaurada" }),
 	).toBeVisible();
 	await page.reload();
+	await page.getByText("Personalizar e restaurar").click();
 	await expect(root).toHaveAttribute("data-preview", "none");
 	await expect(code).toHaveValue("#4f9ff4");
 	await expect(
@@ -95,6 +98,7 @@ test("tema automático e movimento reduzido prevalece nos efeitos", async ({
 }) => {
 	await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
 	await page.goto("./#aparencia");
+	await page.getByText("Personalizar e restaurar").click();
 	const root = page.locator("html");
 	await expect(root).toHaveAttribute("data-theme", "light");
 	await page.emulateMedia({ colorScheme: "dark" });

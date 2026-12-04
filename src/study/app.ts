@@ -6,10 +6,23 @@ import {
 	hint,
 	input,
 	labeled,
+	select,
 	progressBar,
 } from "./dom.js";
-import { editItem, quickPlan, studyMaterials } from "./editor.js";
-import { empty, localDay, trackable, type StudyData } from "./model.js";
+import {
+	editItem,
+	quickActivity,
+	quickPlan,
+	studyMaterials,
+} from "./editor.js";
+import {
+	empty,
+	localDay,
+	states,
+	statusName,
+	trackable,
+	type StudyData,
+} from "./model.js";
 import { chain, lookup, missing } from "./planning.js";
 import { elapsed, timer, transition } from "./progress.js";
 import { localRepository, type StudyRepository } from "./repository.js";
@@ -79,7 +92,38 @@ if (
 	let returnPage = currentRoute().page === "estudos" ? "#/estudos" : "#/inicio";
 	let loadedFocus = "";
 	let loadedFocusRevision = -1;
+	let draftNotice = false;
+	const focusEditing = new Set<string>();
+	const draftKey = "study.focus-drafts";
 	const focusDrafts = new Map<string, Map<number, Record<string, string>>>();
+	try {
+		const entries: [string, [number, Record<string, string>][]][] = JSON.parse(
+			sessionStorage.getItem(draftKey) ?? "[]",
+		);
+		for (const [id, forms] of entries) focusDrafts.set(id, new Map(forms));
+	} catch {
+		/* The current tab still supports in-memory drafts. */
+	}
+	let draftStorageLimited = false;
+	const persistDrafts = () => {
+		try {
+			if (!focusDrafts.size) sessionStorage.removeItem(draftKey);
+			else
+				sessionStorage.setItem(
+					draftKey,
+					JSON.stringify(
+						[...focusDrafts].map(([id, forms]) => [id, [...forms]]),
+					),
+				);
+		} catch {
+			if (!draftStorageLimited)
+				announce(
+					"O armazenamento da sessão está indisponível. Mantenha esta página aberta até salvar os rascunhos.",
+					true,
+				);
+			draftStorageLimited = true;
+		}
+	};
 	const saveDraft = (event: Event) => {
 		const field = event.target;
 		if (
@@ -97,11 +141,14 @@ if (
 			focusDrafts.get(focusItem) ?? new Map<number, Record<string, string>>();
 		const index = forms.indexOf(form);
 		drafts.set(index, { ...drafts.get(index), [field.name]: field.value });
-		if (!focusDrafts.has(focusItem) && focusDrafts.size >= 20) {
-			const oldest = focusDrafts.keys().next().value;
-			if (oldest) focusDrafts.delete(oldest);
-		}
 		focusDrafts.set(focusItem, drafts);
+		persistDrafts();
+		if (focusDrafts.size === 21 && !draftNotice) {
+			draftNotice = true;
+			announce(
+				"Há mais de 20 rascunhos abertos. Você pode recuperá-los nesta aba até salvar ou cancelar cada um.",
+			);
+		}
 		updateDraftWarning();
 	};
 	focusBody.addEventListener("input", saveDraft);
@@ -110,12 +157,12 @@ if (
 	let timerOutput: HTMLOutputElement | null = null;
 	let modalDirty = false;
 	const warnBeforeUnload = (event: BeforeUnloadEvent) => {
-		if (!modalDirty && focusDrafts.size === 0) return;
+		if (!modalDirty && (!draftStorageLimited || focusDrafts.size === 0)) return;
 		event.preventDefault();
 		event.returnValue = true;
 	};
 	const updateDraftWarning = () => {
-		if (modalDirty || focusDrafts.size)
+		if (modalDirty || (draftStorageLimited && focusDrafts.size))
 			window.addEventListener("beforeunload", warnBeforeUnload);
 		else window.removeEventListener("beforeunload", warnBeforeUnload);
 	};
@@ -195,7 +242,13 @@ if (
 	};
 	const renderPlans = () =>
 		list.replaceChildren(
-			plans(ctx, expanded, query, currentRoute().page === "faculdade"),
+			plans(
+				ctx,
+				expanded,
+				query,
+				currentRoute().page === "faculdade",
+				currentRoute().activity,
+			),
 		);
 	const openPlan = (id: string) => {
 		const entry = lookup(data, id);
@@ -203,9 +256,9 @@ if (
 			for (const ancestor of chain(data, entry)) expanded.add(ancestor.id);
 		expanded.add(id);
 		search.value = query = "";
-		if (currentRoute().page === "inicio") return;
-		renderPlans();
-		list.querySelector<HTMLElement>(`[data-item="${id}"] summary`)?.focus();
+		const page = currentRoute().page;
+		if (page === "inicio") return;
+		go(page === "faculdade" ? "faculdade" : "estudos", id);
 	};
 	const openFocus = (id: string) => {
 		if (currentRoute().page !== "foco")
@@ -222,18 +275,20 @@ if (
 		error: showError,
 		ask: confirmChange,
 		open: openFocus,
-		quick: () =>
+		quickActivity: (area) => quickActivity(ctx, [], "", area),
+		quick: (area) =>
 			quickPlan(
 				ctx,
 				() => editItem(ctx, "trail", ""),
 				openPlan,
-				currentRoute().page === "faculdade"
-					? data.items.find(
-							(item) =>
-								item.kind === "area" &&
-								item.title.toLowerCase() === "faculdade",
-						)?.id
-					: undefined,
+				area ||
+					(currentRoute().page === "faculdade"
+						? data.items.find(
+								(item) =>
+									item.kind === "area" &&
+									item.title.toLowerCase() === "faculdade",
+							)?.id
+						: undefined),
 			),
 		move: (id, status, after) => {
 			const entry = lookup(data, id);
@@ -285,11 +340,29 @@ if (
 	});
 	planTools.replaceChildren(
 		actions(
-			button("Novo plano", ctx.quick, true),
+			button("Novo plano", () => ctx.quick(), true),
 			button("Nova atividade", () => {
-				const trails = data.items.filter((item) => item.kind === "trail");
-				if (trails.length) editItem(ctx, "activity", trails[0].id);
-				else ctx.quick();
+				const route = currentRoute();
+				const selected = lookup(data, route.activity);
+				const academic = data.items.find(
+					(item) =>
+						item.kind === "area" && item.title.toLowerCase() === "faculdade",
+				);
+				const scope =
+					selected?.kind === "area"
+						? selected.id
+						: route.page === "faculdade"
+							? academic?.id
+							: undefined;
+				const parents = data.items.filter(
+					(candidate) =>
+						candidate.kind === "trail" &&
+						(!scope || candidate.parent === scope),
+				);
+				if (selected?.kind === "trail")
+					quickActivity(ctx, [selected], selected.id);
+				else if (parents.length) quickActivity(ctx, parents);
+				else ctx.quick(scope);
 			}),
 			button("Nova área", () => editItem(ctx, "area", "")),
 		),
@@ -365,6 +438,15 @@ if (
 				);
 				const drafts = focusDrafts.get(entry.id);
 				const forms = [...(focusBody?.querySelectorAll("form") ?? [])];
+				const editor =
+					focusBody?.querySelector<HTMLDetailsElement>(".focus-editor");
+				if (editor) {
+					editor.open = focusEditing.has(entry.id) || Boolean(drafts?.size);
+					editor.addEventListener("toggle", () => {
+						if (editor.open) focusEditing.add(entry.id);
+						else focusEditing.delete(entry.id);
+					});
+				}
 				forms.forEach((form, i) => {
 					const saved = drafts?.get(i);
 					const disclosure = form.closest("details");
@@ -374,7 +456,8 @@ if (
 							const field = form.elements.namedItem(key);
 							if (
 								field instanceof HTMLInputElement ||
-								field instanceof HTMLSelectElement
+								field instanceof HTMLSelectElement ||
+								field instanceof HTMLTextAreaElement
 							)
 								field.value = value;
 						}
@@ -382,6 +465,7 @@ if (
 						const current = focusDrafts.get(entry.id);
 						current?.delete(i);
 						if (current?.size === 0) focusDrafts.delete(entry.id);
+						persistDrafts();
 						updateDraftWarning();
 					});
 				});
@@ -409,7 +493,32 @@ if (
 				dates.querySelector("input")?.focus();
 			}),
 		);
-	const renderBoard = () => boardView.replaceChildren(...board(ctx, filters));
+	const mobileState = select(
+		"board-column",
+		states.map((state) => [state, statusName[state]]),
+	);
+	const compactBoard = matchMedia("(max-width: 46em)");
+	const boardFilters =
+		document.querySelector<HTMLDetailsElement>(".board-filter");
+	const syncFilterDisclosure = () => {
+		if (boardFilters) boardFilters.open = !compactBoard.matches;
+	};
+	syncFilterDisclosure();
+	compactBoard.addEventListener("change", syncFilterDisclosure);
+	const syncBoard = () => {
+		for (const column of boardView.querySelectorAll<HTMLElement>(
+			"[data-status]",
+		))
+			column.hidden =
+				compactBoard.matches && column.dataset.status !== mobileState.value;
+	};
+	mobileState.addEventListener("change", syncBoard);
+	compactBoard.addEventListener("change", syncBoard);
+	find("board-state-picker")?.append(labeled("Estado no quadro", mobileState));
+	const renderBoard = () => {
+		boardView.replaceChildren(...board(ctx, filters));
+		syncBoard();
+	};
 	const renderClock = () => {
 		if (!data.active || !timerOutput) return;
 		const ms = elapsed(data.active);
@@ -477,7 +586,7 @@ if (
 				? focused.closest("#plans,#board,#recommendations,#goals")
 				: null;
 		const { page } = currentRoute();
-		const token = String(data.revision);
+		const token = `${data.revision}:${localDay()}:${currentRoute().activity}`;
 		if (rendered.get(page) !== token) {
 			if (page === "inicio") {
 				const content = home(ctx);
@@ -578,8 +687,17 @@ if (
 				button("Exportar backup", () => void download()),
 				labeled("Importar backup JSON", upload),
 			);
-			window.setInterval(renderClock, 1000);
-			document.addEventListener("visibilitychange", renderClock);
+			let day = localDay();
+			const refresh = () => {
+				renderClock();
+				const current = localDay();
+				if (current === day) return;
+				if (month === day.slice(0, 7)) month = current.slice(0, 7);
+				day = current;
+				render();
+			};
+			window.setInterval(refresh, 1000);
+			document.addEventListener("visibilitychange", refresh);
 			channel?.addEventListener("message", async () => {
 				try {
 					const newer = await repository.read();

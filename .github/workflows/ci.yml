@@ -11,6 +11,8 @@ jobs:
       options: --user 1001
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -21,22 +23,29 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run test:e2e
+      - name: Capturas da versão anterior
+        run: |
+          mkdir -p /tmp/study-before
+          git archive 565e89e6ea690827f8ec830279127a98f7c16d4a | tar -x -C /tmp/study-before
+          ln -s "$PWD/node_modules" /tmp/study-before/node_modules
+          npm --prefix /tmp/study-before run build
+          UX_CAPTURE=antes STUDY_DIST_PATH=/tmp/study-before/dist npm run test:e2e -- --project=chromium tests/visual.spec.mjs --output=test-results-baseline
       - name: Capturas da interface
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: capturas-interface
-          path: test-results/capturas/*.png
+          path: test-results/capturas/**
           if-no-files-found: ignore
 
       - name: Empacotar demonstração para o Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/ux-refinement'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/ux-redesign'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/ux-refinement'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/ux-redesign'
     needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10

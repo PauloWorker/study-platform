@@ -10,6 +10,7 @@ Cada etapa futura depende de autorização. As prioridades refletem dependência
 | Backlog | P1 | Etapa futura. Cadastro, recuperação e isolamento. Dois usuários não conseguem ler nem editar dados um do outro. [#1](https://github.com/PauloWorker/study-platform/issues/1) |
 | Em revisão | P0 | Etapa 03. Sistema de estudos e planejamento local. [#10](https://github.com/PauloWorker/study-platform/issues/10) |
 | Em revisão | P0 | Etapa 03.1. Reestruturação da experiência, navegação e Modo Foco. |
+| Em revisão | P0 | Etapa 03.2. Composição responsiva, biblioteca, Modo Foco e validação visual comparativa. |
 | Em revisão | P1 | Planejamento manual. Criar plano com pré-requisitos e metas e retomar a próxima atividade. [#2](https://github.com/PauloWorker/study-platform/issues/2) |
 | Em revisão | P1 | Progresso e calendário. Reprogramar atividade preservando histórico, sessões e revisões. Oferecer lista acessível ao Kanban. [#3](https://github.com/PauloWorker/study-platform/issues/3) |
 | Backlog | P2 | Faculdade. Importar calendário ou documento com prévia e deduplicação. Investigar consentimento e interfaces da instituição. [#4](https://github.com/PauloWorker/study-platform/issues/4) |

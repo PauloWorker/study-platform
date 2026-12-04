@@ -130,50 +130,244 @@ export function quickPlan(
 		advanced();
 		return;
 	}
+	const plan = form(
+		ctx,
+		"Criar plano",
+		async (fields) => {
+			const title = getData(fields, "title"),
+				area = getData(fields, "area");
+			let id = "";
+			if (
+				await ctx.modify((data) => {
+					id = createManual(
+						data,
+						area,
+						title,
+						getData(fields, "objective"),
+						getData(fields, "first"),
+						getData(fields, "date"),
+					);
+					const trail = lookupRequired(data, id);
+					trail.dailyMinutes =
+						Number(getData(fields, "guidedMinutes")) || trail.dailyMinutes;
+					const days = selected(fields, "guidedDays").map(Number);
+					if (days.length) trail.days = days;
+				}, "Plano criado.")
+			) {
+				ctx.close();
+				focusPlan(id);
+			}
+		},
+		[
+			labeled("Nome do plano", textField("title", "", true)),
+			labeled("Objetivo", textField("objective", "", true)),
+			grid(
+				labeled(
+					"Área",
+					select(
+						"area",
+						areas.map((x) => [x.id, x.title]),
+						selectedArea,
+					),
+				),
+				labeled("Data inicial", dateField("date", localDay())),
+			),
+			labeled("Primeira atividade (opcional)", textField("first", "")),
+		],
+	);
+	const [name, objective, planDates, first, controls] = Array.from(
+		plan.children,
+	);
+	if (!(controls instanceof HTMLElement)) return;
+	const minutes = labeled("Minutos por dia", numberField("guidedMinutes", 45));
+	const days = el(
+		"fieldset",
+		[
+			el("legend", ["Dias disponíveis"]),
+			...weekdays.map((day, index) =>
+				labeled(
+					day,
+					el("input", [], {
+						type: "checkbox",
+						name: "guidedDays",
+						value: String(index),
+						...(index < 5 ? { checked: "" } : {}),
+					}),
+				),
+			),
+		],
+		{ class: "study-days" },
+	);
+	const elements = [
+		el("div", [name, objective], { class: "study-stack" }),
+		el("div", [minutes, days], { class: "study-stack" }),
+		el("div", [planDates, first], { class: "study-stack" }),
+	];
+	const stage = el("p", [], { class: "study-eyebrow", role: "status" });
+	const submit = controls.querySelector<HTMLButtonElement>(
+		'button[type="submit"]',
+	);
+	let step = -1;
+	const back = button("Voltar etapa", () => show(step - 1));
+	const next = button(
+		"Continuar",
+		() => {
+			const fields = elements[step]?.querySelectorAll<
+				HTMLInputElement | HTMLSelectElement
+			>("input, select");
+			if ([...(fields ?? [])].every((field) => field.reportValidity()))
+				show(step + 1);
+		},
+		true,
+	);
+	const guide = button("Usar criação guiada", () => show(step < 0 ? 0 : -1));
+	function show(nextStep: number) {
+		step = nextStep;
+		const names = [
+			"Objetivo de aprendizagem",
+			"Disponibilidade",
+			"Organização do plano",
+		];
+		stage.hidden = step < 0;
+		stage.textContent = step < 0 ? "" : `${step + 1}/3 · ${names[step]}`;
+		guide.textContent =
+			step < 0 ? "Usar criação guiada" : "Voltar à criação rápida";
+		elements.forEach((part, index) => {
+			part.hidden = step === -1 ? index === 1 : index !== step;
+		});
+		back.hidden = step <= 0;
+		next.hidden = step === -1 || step === 2;
+		if (submit) submit.hidden = step === 0 || step === 1;
+		if (step >= 0)
+			elements[step].querySelector<HTMLElement>("input,select")?.focus();
+	}
+	controls.prepend(back, next);
+	plan.replaceChildren(
+		stage,
+		...elements,
+		controls,
+		guide,
+		details(
+			"Configuração avançada",
+			button("Abrir formulário avançado", () => {
+				if (
+					!String(new FormData(plan).get("title") ?? "").trim() ||
+					window.confirm(
+						"Abrir outro formulário e descartar os campos deste plano?",
+					)
+				)
+					advanced();
+			}),
+		),
+	);
+	show(-1);
+	ctx.dialog("Novo plano", plan);
+}
+
+export function quickActivity(
+	ctx: EditorContext,
+	trails: Item[],
+	preferred = "",
+	area = "",
+) {
+	const choices = select(
+		"parent",
+		[
+			["", "Escolha uma trilha"],
+			...trails.map((entry): [string, string] => [
+				entry.id,
+				ancestry(ctx.data(), entry),
+			]),
+		],
+		preferred,
+	);
+	choices.required = true;
 	ctx.dialog(
-		"Novo plano",
+		"Nova atividade",
 		form(
 			ctx,
-			"Criar plano",
+			"Criar atividade",
 			async (fields) => {
-				const title = getData(fields, "title"),
-					area = getData(fields, "area");
-				let id = "";
-				if (
-					await ctx.modify((data) => {
-						id = createManual(
-							data,
-							area,
-							title,
-							getData(fields, "objective"),
-							getData(fields, "first"),
-							getData(fields, "date"),
-						);
-					}, "Plano criado.")
-				) {
-					ctx.close();
-					focusPlan(id);
-				}
+				const title = getData(fields, "title");
+				const ok = await ctx.modify((data) => {
+					const parent = trails.length
+						? getData(fields, "parent")
+						: createManual(
+								data,
+								area,
+								getData(fields, "trail"),
+								"",
+								"",
+								localDay(),
+							);
+					const entry = item("activity", title, parent);
+					entry.date = getData(fields, "date");
+					upsert(data, entry);
+				}, "Atividade criada.");
+				if (ok) ctx.close();
 			},
 			[
-				labeled("Nome do plano", textField("title", "", true)),
-				labeled("Objetivo", textField("objective", "", true)),
-				grid(
-					labeled(
-						"Área",
-						select(
-							"area",
-							areas.map((x) => [x.id, x.title]),
-							selectedArea,
-						),
-					),
-					labeled("Data inicial", dateField("date", localDay())),
-				),
-				labeled("Primeira atividade (opcional)", textField("first", "")),
-				button("Configuração avançada", advanced),
+				labeled("Título da atividade", textField("title", "", true)),
+				trails.length
+					? labeled("Trilha", choices)
+					: labeled("Nome da nova trilha", textField("trail", "", true)),
+				labeled("Data planejada (opcional)", dateField("date", "")),
 			],
 		),
 	);
+}
+
+function prerequisites(data: StudyData, draft: Item, ids: Set<string>) {
+	const query = input("prerequisite-search", "", { type: "search" });
+	const rows = data.items
+		.filter((entry) => !ids.has(entry.id) && trackable(entry))
+		.map((entry) => {
+			const label = ancestry(data, entry);
+			const box = el("input", [], {
+				type: "checkbox",
+				name: "requires",
+				value: entry.id,
+			});
+			box.checked = draft.requires.includes(entry.id);
+			return {
+				label,
+				row: el("label", [box, label], { class: "check-option" }),
+			};
+		});
+	const list = el("div", [], { class: "check-list" });
+	const results = el("p", [], { class: "muted", role: "status" });
+	const update = () => {
+		const term = query.value.trim().toLowerCase();
+		let visible = 0;
+		for (const { label, row } of rows) {
+			row.hidden = !label.toLowerCase().includes(term);
+			if (!row.hidden) visible++;
+		}
+		results.textContent = `${visible} opção(ões)`;
+	};
+	const disclosure = details(
+		"Pré-requisitos",
+		labeled("Buscar pré-requisito", query),
+		el("fieldset", [
+			el("legend", ["Aulas e atividades necessárias"]),
+			results,
+			list,
+		]),
+	);
+	// Keep existing selections successful in FormData even when the disclosure stays closed.
+	list.replaceChildren(
+		...rows
+			.filter(({ row }) => row.querySelector("input")?.checked)
+			.map(({ row }) => row),
+	);
+	disclosure.addEventListener("toggle", () => {
+		if (disclosure.open) {
+			list.replaceChildren(...rows.map(({ row }) => row));
+			update();
+		}
+	});
+	query.addEventListener("input", update);
+	return disclosure;
 }
 
 export function editItem(
@@ -205,21 +399,6 @@ export function editItem(
 		);
 		return;
 	}
-	const requireSelect = select("requires", []);
-	requireSelect.multiple = true;
-	requireSelect.append(
-		...data.items
-			.filter((x) => !ids.has(x.id) && trackable(x))
-			.map(
-				(x) =>
-					new Option(
-						ancestry(data, x),
-						x.id,
-						false,
-						draft.requires.includes(x.id),
-					),
-			),
-	);
 	const calendarFields = grid(
 		labeled(
 			kind === "trail" ? "Data inicial" : "Data planejada",
@@ -243,7 +422,13 @@ export function editItem(
 				),
 			);
 		fields.push(
-			labeled("Descrição", textarea("description", draft.description, 3000)),
+			details(
+				"Descrição",
+				labeled(
+					"Descrição do conteúdo",
+					textarea("description", draft.description, 3000),
+				),
+			),
 		);
 		if (kind === "trail") {
 			fields.push(
@@ -311,14 +496,7 @@ export function editItem(
 				),
 			);
 		}
-		if (kind !== "area")
-			fields.push(
-				details(
-					"Pré-requisitos",
-					labeled("Aulas e atividades necessárias", requireSelect),
-					hint("Use Ctrl ou Command para marcar mais de uma opção."),
-				),
-			);
+		if (kind !== "area") fields.push(prerequisites(data, draft, ids));
 	}
 	ctx.dialog(
 		datesOnly
@@ -434,17 +612,33 @@ export function studyMaterials(
 						);
 				}),
 			);
-		wrapper.append(
-			button(
-				`Remover material ${material.title}`,
-				() =>
-					void update((entry) => {
-						entry.materials = entry.materials.filter(
-							(x) => x.id !== material.id,
-						);
-					}),
-			),
+		const removeMaterial = button(
+			`Remover material ${material.title}`,
+			() =>
+				void update((entry) => {
+					entry.materials = entry.materials.filter((x) => x.id !== material.id);
+				}),
 		);
+		if (focus) removeMaterial.classList.add("focus-edit-only");
+		wrapper.append(removeMaterial);
+		if (
+			url &&
+			material.kind === "Vídeo" &&
+			/\.(mp4|webm|ogv)$/i.test(new URL(url).pathname)
+		) {
+			const loadVideo = button("Reproduzir vídeo", () => {
+				const video = el("video", [], {
+					controls: "",
+					preload: "none",
+					src: url,
+					class: "study-media",
+					"aria-label": material.title,
+				});
+				loadVideo.replaceWith(video);
+				video.focus();
+			});
+			wrapper.append(loadVideo);
+		}
 		return wrapper;
 	});
 	const checklist = target.checklist.map((check) => {
@@ -478,7 +672,7 @@ export function studyMaterials(
 						}),
 				),
 			],
-			{ class: "study-separator" },
+			{ class: "study-separator checklist-row" },
 		);
 	});
 	const close = focus ? null : closeButton(ctx);
@@ -583,6 +777,32 @@ export function studyMaterials(
 				]),
 	);
 
+	const notes = form(
+		ctx,
+		"Salvar anotações",
+		async (fields) => {
+			await update((entry) => {
+				entry.notes = getData(fields, "study-notes");
+			}, fields);
+		},
+		[labeled("Minhas anotações", textarea("study-notes", target.notes, 12000))],
+		() => cancelForm(notes)(),
+	);
+
+	const editingControls = details(
+		"Modo edição",
+		details("Novo material", addMedia),
+		details("Novo item", addCheck),
+		actions(
+			button("Editar conteúdo", () =>
+				editItem(editContext, target.kind, target.parent, target),
+			),
+			...(close ? [close] : []),
+		),
+	);
+	editingControls.className = "focus-editor";
+	editingControls.open = !focus;
+
 	ctx.dialog(
 		target.title,
 		el(
@@ -613,16 +833,10 @@ export function studyMaterials(
 					: []),
 				el(focus ? "h2" : "h3", ["Materiais"]),
 				...attachments,
-				details("Novo material", addMedia),
 				el(focus ? "h2" : "h3", ["Checklist"]),
 				...checklist,
-				details("Novo item", addCheck),
-				actions(
-					button("Editar conteúdo", () =>
-						editItem(editContext, target.kind, target.parent, target),
-					),
-					...(close ? [close] : []),
-				),
+				...(focus ? [details("Fazer anotações", notes)] : []),
+				editingControls,
 			],
 			{ class: "study-stack" },
 		),

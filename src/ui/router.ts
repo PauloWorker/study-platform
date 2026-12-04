@@ -34,8 +34,12 @@ export interface Route {
 export function currentRoute(): Route {
 	const hash = location.hash.slice(1);
 	const path = hash.toLowerCase();
-	const focus = /^\/foco\/([0-9a-f-]{36})$/.exec(path);
-	if (focus) return { page: "foco", activity: focus[1] };
+	const nested = /^\/(foco|estudos|faculdade)\/([0-9a-f-]{36})$/.exec(path);
+	if (nested)
+		return {
+			page: nested[1] as "foco" | "estudos" | "faculdade",
+			activity: nested[2],
+		};
 	const key = path.replace(/^\//, "");
 	const page =
 		!hash || hash === "conteudo"
@@ -88,7 +92,11 @@ function renderRoute(focusHeading: boolean) {
 			link.setAttribute("aria-current", "page");
 		else link.removeAttribute("aria-current");
 	}
-	if (title) title.textContent = pages[route.page];
+	if (title)
+		title.textContent =
+			route.page === "estudos" && !route.activity
+				? "Meus estudos"
+				: pages[route.page];
 	document.title = `${pages[route.page]} · Caderno`;
 	mobileOpen = false;
 	updateMenu();

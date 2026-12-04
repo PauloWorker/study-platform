@@ -47,7 +47,8 @@ import {
 } from "./progress.js";
 
 export interface ViewsContext extends EditorContext {
-	quick: () => void;
+	quick: (area?: string) => void;
+	quickActivity: (area: string) => void;
 	open: (id: string) => void;
 	ask: (
 		title: string,
@@ -166,6 +167,7 @@ export function plans(
 	expanded: Set<string>,
 	query = "",
 	academic = false,
+	selectedId = "",
 ) {
 	const data = ctx.data();
 	const index = new Map<string, Item[]>();
@@ -190,6 +192,73 @@ export function plans(
 			(!academic || normalize(entry.title) === "faculdade") &&
 			(!visible || visible.has(entry.id)),
 	);
+	const base = academic ? "#/faculdade" : "#/estudos";
+	const academicRoot = academic ? roots[0] : undefined;
+	const selected = lookup(data, selectedId) ?? academicRoot;
+	const label = academic ? "Disciplinas" : "Trilhas";
+	if (
+		selected &&
+		(!academic ||
+			chain(data, selected).some((entry) => entry.id === academicRoot?.id))
+	) {
+		const path = chain(data, selected);
+		const breadcrumbs = el(
+			"nav",
+			[
+				el("a", [academic ? "Faculdade" : "Áreas"], { href: base }),
+				...path
+					.slice(0, -1)
+					.map((part) => el("a", [part.title], { href: `${base}/${part.id}` })),
+				el("span", [selected.title], { "aria-current": "page" }),
+			],
+			{ class: "breadcrumbs", "aria-label": "Localização na biblioteca" },
+		);
+		const collection = (index.get(selected.id) ?? []).filter(
+			(entry) => !visible || visible.has(entry.id),
+		);
+		if (!term && selected.kind === "area")
+			return el(
+				"div",
+				[
+					breadcrumbs,
+					el("h3", [label]),
+					collection.length
+						? catalog(ctx, collection, base, false)
+						: hint("Adicione um plano para começar."),
+					details(
+						"Gerenciar área",
+						el("ul", [children(ctx, selected, expanded, null, index)], {
+							class: "study-tree",
+						}),
+					),
+				],
+				{ class: "study-stack" },
+			);
+		const scope = new Set([
+			selected.id,
+			...collection.map((entry) => entry.id),
+		]);
+		if (term) for (const id of visible ?? []) scope.add(id);
+		const opened = new Set([...expanded, selected.id]);
+		return el(
+			"div",
+			[
+				breadcrumbs,
+				el(
+					"ul",
+					[children(ctx, selected, opened, term ? scope : null, index)],
+					{ class: "study-tree library-detail" },
+				),
+			],
+			{ class: "study-stack" },
+		);
+	}
+	if (!term && !selectedId)
+		return roots.length
+			? catalog(ctx, roots, base, true)
+			: hint("Crie uma área para organizar seus planos.");
+	if (selectedId && !term)
+		return el("p", [el("a", ["Voltar à biblioteca"], { href: base })]);
 	return el(
 		"div",
 		[
@@ -212,6 +281,48 @@ export function plans(
 					]),
 		],
 		{ class: "study-stack" },
+	);
+}
+
+function catalog(
+	ctx: ViewsContext,
+	entries: Item[],
+	base: string,
+	areas: boolean,
+) {
+	return el(
+		"ul",
+		entries.map((entry, i) => {
+			const count = ctx
+				.data()
+				.items.filter((child) => child.parent === entry.id).length;
+			const summary = progress(ctx.data(), entry.id);
+			return el("li", [
+				el(
+					"a",
+					[
+						el(
+							"span",
+							[
+								areas
+									? (["TI", "PR", "IA", "FA"][i] ??
+										entry.title.slice(0, 2).toUpperCase())
+									: kindName[entry.kind],
+							],
+							{ class: "catalog-mark", "aria-hidden": "true" },
+						),
+						el("strong", [entry.title]),
+						hint(
+							areas
+								? `${count} ${count === 1 ? "trilha" : "trilhas"}`
+								: `${summary.done} de ${summary.total} atividades concluídas`,
+						),
+					],
+					{ href: `${base}/${entry.id}`, class: "catalog-link" },
+				),
+			]);
+		}),
+		{ class: "catalog-grid" },
 	);
 }
 
@@ -256,6 +367,12 @@ export function home(ctx: ViewsContext) {
 	const list = recommendations(data);
 	const active = data.active && lookup(data, data.active.activity);
 	const next = active || list[0];
+	const area = select(
+		"onboarding-area",
+		data.items
+			.filter((item) => item.kind === "area")
+			.map((item) => [item.id, item.title]),
+	);
 	const primary = next
 		? card(
 				el(
@@ -292,7 +409,15 @@ export function home(ctx: ViewsContext) {
 						],
 						{ class: "study-stack" },
 					),
-					actions(button("Criar primeiro plano", ctx.quick, true)),
+					actions(
+						labeled("Área de interesse", area),
+						button("Criar primeiro plano", () => ctx.quick(area.value), true),
+						button(
+							"Criar uma atividade",
+							() => (area.value ? ctx.quickActivity(area.value) : ctx.quick()),
+							false,
+						),
+					),
 				)
 			: card(
 					el("h2", ["Nenhuma atividade elegível"]),
@@ -302,6 +427,10 @@ export function home(ctx: ViewsContext) {
 					el("a", ["Gerenciar planos"], { href: "#/estudos" }),
 				);
 	primary.classList.add("next-study");
+	primary.classList.toggle(
+		"welcome",
+		!data.items.some((entry) => entry.kind === "trail"),
+	);
 	const today = localDay();
 	const todayRows = calendar(data).filter(
 		({ day, entry }) =>
@@ -424,10 +553,17 @@ export function board(ctx: ViewsContext, filters: Filters) {
 		return el(
 			"section",
 			[
-				el("h3", [statusName[status]]),
+				el("h3", [
+					statusName[status],
+					el("span", [String(entries.length)], { class: "board-count" }),
+				]),
 				...(entries.length ? entries : [hint("Sem atividades.")]),
 			],
-			{ class: "study-column", "aria-label": statusName[status] },
+			{
+				class: "study-column",
+				"aria-label": statusName[status],
+				"data-status": status,
+			},
 		);
 	});
 }
@@ -443,6 +579,33 @@ export function schedule(
 		(x) => !period || x.day.startsWith(period),
 	);
 	const monthly = el("div", [], { class: "month-grid" });
+	const dayPicker = el("input", [], { type: "date" });
+	const result = el("p", [], { role: "status", class: "muted" });
+	const list = el("div", [], { class: "calendar-events" });
+	const filterDate = (day: string) => {
+		dayPicker.value = day;
+		let total = 0;
+		for (const entry of list.querySelectorAll<HTMLElement>(
+			"article[data-calendar-day]",
+		)) {
+			entry.hidden = Boolean(day && entry.dataset.calendarDay !== day);
+			if (!entry.hidden) total++;
+		}
+		for (const entry of monthly.querySelectorAll("button[data-day]")) {
+			const chosen = entry.getAttribute("data-day") === day;
+			entry.setAttribute("aria-pressed", String(chosen));
+			entry.classList.toggle("calendar-selected", chosen);
+		}
+		result.textContent = day
+			? `${total} compromisso(s) em ${labelDate(day)}.`
+			: "";
+	};
+	dayPicker.addEventListener("change", () => filterDate(dayPicker.value));
+	if (period) {
+		const [year, month] = period.split("-").map(Number);
+		dayPicker.min = `${period}-01`;
+		dayPicker.max = `${period}-${new Date(year, month, 0).getDate()}`;
+	}
 	if (/^\d{4}-\d{2}$/.test(period)) {
 		const [year, number] = period.split("-").map(Number);
 		const offset = (new Date(year, number - 1, 1).getDay() + 6) % 7;
@@ -460,22 +623,41 @@ export function schedule(
 		for (let i = 1; i <= days; i++) {
 			const day = `${period}-${String(i).padStart(2, "0")}`;
 			const count = totals.get(day) ?? 0;
-			const control = count
-				? button(`${i} · ${count}`, () => {
-						const row = document.querySelector<HTMLElement>(
-							`[data-calendar-day="${day}"] h3`,
-						);
-						row?.focus();
-					})
-				: el("span", [String(i)]);
-			if (count)
-				control.setAttribute(
-					"aria-label",
-					`${labelDate(day)}, ${count} compromisso(s)`,
-				);
+			const control = button(count ? `${i} · ${count}` : String(i), () =>
+				filterDate(day),
+			);
+			control.dataset.day = day;
+			control.setAttribute(
+				"aria-label",
+				`${labelDate(day)}, ${count} compromisso(s)`,
+			);
+			control.setAttribute("aria-pressed", "false");
 			monthly.append(control);
 		}
 	}
+	list.append(
+		...(rows.length
+			? rows.map(({ day, label, entry }) => {
+					const row = card(
+						el("h3", [entry.title], { tabindex: "-1" }),
+						hint(
+							`${label} · ${labelDate(day)}${entry.status !== "done" && day < localDay() ? " · Atrasada" : ""}`,
+						),
+						actions(
+							button("Reagendar", () =>
+								editItem(ctx, entry.kind, entry.parent, entry, true),
+							),
+						),
+					);
+					row.dataset.calendarDay = day;
+					return row;
+				})
+			: [
+					hint(
+						"Sem datas planejadas para este período. Adicione datas ao editar uma aula, atividade ou plano.",
+					),
+				]),
+	);
 	return el(
 		"div",
 		[
@@ -484,62 +666,86 @@ export function schedule(
 				button("Ver todas as datas", () => onMonth("")),
 			),
 			monthly,
-			...(rows.length
-				? rows.map(({ day, label, entry }) => {
-						const row = card(
-							el("h3", [entry.title], { tabindex: "-1" }),
-							hint(
-								`${label} · ${labelDate(day)}${entry.status !== "done" && day < localDay() ? " · Atrasada" : ""}`,
-							),
-							actions(
-								button("Reagendar", () =>
-									editItem(ctx, entry.kind, entry.parent, entry, true),
-								),
-							),
-						);
-						row.dataset.calendarDay = day;
-						return row;
-					})
-				: [
-						hint(
-							"Sem datas planejadas para este período. Adicione datas ao editar uma aula, atividade ou plano.",
-						),
-					]),
+			actions(
+				labeled("Dia dos compromissos", dayPicker),
+				button("Limpar dia", () => filterDate("")),
+			),
+			result,
+			list,
 		],
 		{ class: "study-stack" },
 	);
 }
 
 export function agenda(ctx: ViewsContext) {
-	const today = localDay();
-	const rows = calendar(ctx.data()).filter(
-		({ day, entry }) => day >= today && entry.status !== "done",
-	);
-	return rows.length
-		? el(
-				"ul",
-				rows.map(({ day, label, entry }) =>
-					el(
-						"li",
-						[
-							el("strong", [entry.title]),
-							hint(`${labelDate(day)} · ${label}`),
-							actions(
-								...(trackable(entry)
-									? [button("Abrir atividade", () => ctx.open(entry.id))]
-									: []),
-								button("Reagendar", () =>
-									editItem(ctx, entry.kind, entry.parent, entry, true),
+	const now = new Date();
+	const today = localDay(now.getTime());
+	now.setDate(now.getDate() + 1);
+	const tomorrow = localDay(now.getTime());
+	const groups = new Map<string, ReturnType<typeof calendar>>([
+		["Atrasadas", []],
+		["Hoje", []],
+		["Amanhã", []],
+		["Próximos dias", []],
+	]);
+	for (const row of calendar(ctx.data())) {
+		if (row.entry.status === "done" && row.label !== "Revisão") continue;
+		const group =
+			row.day < today
+				? "Atrasadas"
+				: row.day === today
+					? "Hoje"
+					: row.day === tomorrow
+						? "Amanhã"
+						: "Próximos dias";
+		groups.get(group)?.push(row);
+	}
+	const sections = [...groups]
+		.filter(([, rows]) => rows.length)
+		.map(([title, rows]) => {
+			const group = details(
+				`${title} · ${rows.length}`,
+				el(
+					"ul",
+					rows.map(({ day, label, entry }) =>
+						el(
+							"li",
+							[
+								el("div", [
+									el("strong", [entry.title]),
+									hint(
+										`${labelDate(day)} · ${label}${trackable(entry) ? ` · ${entry.minutes} min` : ""}`,
+									),
+								]),
+								actions(
+									...(trackable(entry)
+										? [button("Abrir atividade", () => ctx.open(entry.id))]
+										: []),
+									button("Reagendar", () =>
+										editItem(ctx, entry.kind, entry.parent, entry, true),
+									),
+									details(
+										"Mais",
+										button("Editar", () =>
+											editItem(ctx, entry.kind, entry.parent, entry),
+										),
+									),
 								),
-							),
-						],
-						{ class: "agenda-row" },
+							],
+							{ class: "agenda-row" },
+						),
 					),
+					{ class: "agenda-list" },
 				),
-				{ class: "agenda-list" },
-			)
+			);
+			group.className = "agenda-group";
+			group.open = true;
+			return group;
+		});
+	return sections.length
+		? el("div", sections, { class: "agenda-groups" })
 		: hint(
-				"Não há compromissos futuros. Você pode definir datas ao editar um plano ou atividade.",
+				"Nenhum compromisso na agenda. Defina datas nas suas aulas, atividades ou planos.",
 			);
 }
 
@@ -558,13 +764,24 @@ export function goalsView(ctx: ViewsContext) {
 								`${goal.period} · ${goal.measure} · ${lookup(data, goal.trail)?.title ?? "Todas as trilhas"}`,
 							),
 							progressBar(count, goal.target, goal.title),
-							actions(
-								button("Editar meta", () => editGoal(ctx, goal)),
-								button("Excluir meta", () =>
-									ctx.ask("Excluir meta", `Remover “${goal.title}”?`, () =>
-										ctx.modify((d) => {
-											d.goals = d.goals.filter((g) => g.id !== goal.id);
-										}, "Meta excluída."),
+							el(
+								"p",
+								[count >= goal.target ? "Meta cumprida" : "Em andamento"],
+								{
+									class:
+										count >= goal.target ? "goal-state done" : "goal-state",
+								},
+							),
+							details(
+								"Gerenciar meta",
+								actions(
+									button("Editar meta", () => editGoal(ctx, goal)),
+									button("Excluir meta", () =>
+										ctx.ask("Excluir meta", `Remover “${goal.title}”?`, () =>
+											ctx.modify((d) => {
+												d.goals = d.goals.filter((g) => g.id !== goal.id);
+											}, "Meta excluída."),
+										),
 									),
 								),
 							),
@@ -622,12 +839,47 @@ export function stats(ctx: ViewsContext) {
 			text: `Conclusão · ${c.label}`,
 		})),
 	].sort((a, b) => b.at - a.at);
+	const weekly = Array.from({ length: 7 }, (_, index) => {
+		const date = new Date(monday);
+		date.setDate(monday.getDate() + index);
+		const day = localDay(date.getTime());
+		const active = data.sessions.filter(
+			(entry) => localDay(entry.ended) === day,
+		);
+		const minutes = Math.floor(
+			active.reduce((sum, entry) => sum + entry.elapsed, 0) / 60000,
+		);
+		return {
+			label: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"][index],
+			minutes,
+		};
+	});
+	const maximum = Math.max(1, ...weekly.map(({ minutes }) => minutes));
+	const chart = el(
+		"ul",
+		weekly.map(({ label, minutes }) =>
+			el("li", [
+				el("span", [label]),
+				el("meter", [], {
+					value: String(minutes),
+					max: String(maximum),
+					"aria-label": `${label}: ${minutes} min`,
+				}),
+				el("span", [`${minutes} min`]),
+			]),
+		),
+		{
+			class: "weekly-chart",
+			"aria-label": "Tempo registrado por dia desta semana",
+		},
+	);
 	return grid(
 		card(
 			el("h3", ["Evolução por período"]),
 			range(today, "Hoje"),
 			range(monday, "Semana"),
 			range(first, "Mês"),
+			chart,
 		),
 		card(
 			el("h3", ["Progresso por nível"]),
