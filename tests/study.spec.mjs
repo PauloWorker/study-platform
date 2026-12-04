@@ -11,7 +11,23 @@ async function route(page, destination) {
 	);
 }
 
+async function selectTrail(page, title) {
+	if (await page.getByText(`Trilha · ${title}`, { exact: true }).isVisible())
+		return;
+	await route(page, "estudos");
+	await page
+		.locator("#plans")
+		.getByRole("link", { name: /Tecnologia da Informação/ })
+		.click();
+	await page
+		.locator("#plans")
+		.getByRole("link", { name: new RegExp(title) })
+		.first()
+		.click();
+}
+
 async function manage(page, title) {
+	await selectTrail(page, title);
 	const branch = page
 		.locator("#plans")
 		.getByText(`Trilha · ${title}`, { exact: true })
@@ -76,7 +92,9 @@ test("planejamento rápido, sessão persistente, Kanban e histórico em 240 CSS 
 	await page.getByRole("button", { name: "Finalizar sessão" }).click();
 	await expect(page.locator("#session")).toBeHidden();
 	await route(page, "planejamento/kanban");
+	await page.getByLabel("Estado no quadro").selectOption("doing");
 	await page.getByLabel("Mover Ler sobre Git").selectOption("done");
+	await page.getByLabel("Estado no quadro").selectOption("done");
 	await expect(
 		page
 			.getByRole("region", { name: "Concluído", exact: true })
@@ -122,9 +140,12 @@ test("editar, duplicar, excluir com confirmação e recuperar backup", async ({
 	await page
 		.getByRole("button", { name: "Duplicar Plano ajustado", exact: true })
 		.click();
-	await expect(page.locator("#plans")).toContainText(
-		"Trilha · Plano ajustado (cópia)",
-	);
+	await route(page, "estudos");
+	await page
+		.locator("#plans")
+		.getByRole("link", { name: /Tecnologia da Informação/ })
+		.click();
+	await expect(page.locator("#plans")).toContainText("Plano ajustado (cópia)");
 	await route(page, "configuracoes/dados");
 	const downloadPromise = page.waitForEvent("download");
 	await page.getByRole("button", { name: "Exportar backup" }).click();
@@ -168,12 +189,11 @@ test("editar, duplicar, excluir com confirmação e recuperar backup", async ({
 	await page.reload();
 	await route(page, "estudos");
 	await page
-		.getByText("Área · Tecnologia da Informação", { exact: true })
+		.locator("#plans")
+		.getByRole("link", { name: /Tecnologia da Informação/ })
 		.click();
 	await expect(
-		page
-			.locator("#plans")
-			.getByText("Trilha · Plano ajustado", { exact: true }),
+		page.locator("#plans").getByText("Plano ajustado", { exact: true }),
 	).toHaveCount(1);
 });
 
@@ -196,8 +216,10 @@ test("falha de gravação mantém dados anteriores e informa o erro", async ({
 		.click();
 	await expect(dialog.getByRole("alert")).toContainText("Espaço insuficiente");
 	await page.reload();
+	await route(page, "estudos");
 	await page
-		.getByText("Área · Tecnologia da Informação", { exact: true })
+		.locator("#plans")
+		.getByRole("link", { name: /Tecnologia da Informação/ })
 		.click();
 	await expect(page.locator("#plans")).toContainText("Plano preservado");
 	await expect(page.locator("#plans")).not.toContainText("Plano rejeitado");
@@ -216,6 +238,7 @@ test("persistência indisponível mostra erro e permite ajustar aparência", asy
 		"armazenamento de estudos está indisponível",
 	);
 	await route(page, "configuracoes/aparencia");
+	await page.getByText("Personalizar e restaurar").click();
 	await page.getByLabel("Tema do painel").selectOption("dark");
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
@@ -240,9 +263,11 @@ test("dependências, materiais sob demanda, checklist e reagendamento", async ({
 	await dialog.getByLabel("Título").fill("Praticar Git");
 	await dialog.getByLabel("Data planejada").fill("2026-12-10");
 	await dialog.getByText("Pré-requisitos", { exact: true }).click();
-	await dialog.getByLabel("Aulas e atividades necessárias").selectOption({
-		label: "Tecnologia da Informação / Plano teste / Ler sobre Git",
-	});
+	await dialog
+		.getByRole("checkbox", {
+			name: "Tecnologia da Informação / Plano teste / Ler sobre Git",
+		})
+		.check();
 	await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
 	await expect(dialog).toBeHidden();
 	await route(page, "inicio");
@@ -259,6 +284,7 @@ test("dependências, materiais sob demanda, checklist e reagendamento", async ({
 	});
 	await tile.getByRole("button", { name: "Abrir atividade" }).click();
 	const focus = page.locator("#focus-page");
+	await focus.getByText("Modo edição", { exact: true }).click();
 	await focus.getByText("Novo material", { exact: true }).click();
 	await focus.getByLabel("Nome do material").fill("Documentação");
 	await focus.getByLabel("Endereço").fill("https://example.com/git");

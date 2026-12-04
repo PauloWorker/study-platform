@@ -101,3 +101,7 @@ Uma sessão usa timestamps e acumula apenas trechos em execução. A suspensão 
 ### Navegação a partir da Etapa 03.1
 
 O App Shell usa fragmentos e um roteador nativo para identificar a página, atualizar a navegação e transferir o foco. O controlador de estudos mantém o repositório e o relógio compartilhados e atualiza as visualizações conforme a rota e a revisão dos dados. As preferências de apresentação são independentes das preferências de aparência. As regras de experiência estão em [UX/UI](ux-ui.md).
+
+### Redesign da Etapa 03.2
+
+O roteador aceita um identificador de área ou trilha no fragmento. A visualização usa o mesmo grafo IndexedDB e o cache de página considera revisão, dia local e identificador. Rascunhos transitórios ficam em sessionStorage com armazenamento em memória quando a sessão não pode gravar. O pacote de estudos preserva o esquema de backup existente.

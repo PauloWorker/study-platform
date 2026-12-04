@@ -61,7 +61,6 @@
           >
         </div>
         <div class="top-start">
-          <div id="session" class="study-session" hidden></div>
           <a
             class="button secondary top-settings"
             href="#/configuracoes/aparencia"
@@ -79,6 +78,7 @@
             </svg>
             <span>Aparência</span></a
           >
+          <div id="session" class="study-session" hidden></div>
         </div>
       </header>
       <aside id="sidebar" class="sidebar" aria-label="Menu">
@@ -160,18 +160,6 @@
             >
           </div>
           <div class="nav-group">
-            <a class="nav-item" href="#/perfil" data-nav="perfil">
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.65"
-              >
-                <circle cx="12" cy="8" r="3" />
-                <path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2" /></svg
-              ><span>Perfil</span>
-            </a>
             <a
               class="nav-item"
               href="#/configuracoes/aparencia"
@@ -212,6 +200,15 @@
           <div id="home-today"></div>
         </section>
         <section
+          id="home-daily-panel"
+          class="study-panel"
+          data-view="inicio"
+          aria-labelledby="home-daily-title"
+        >
+          <h2 id="home-daily-title">Progresso de hoje</h2>
+          <div id="home-daily"></div>
+        </section>
+        <section
           id="recomendacoes"
           data-view="inicio"
           class="study-panel"
@@ -221,15 +218,6 @@
             <h2 id="rec-title">Outras recomendações</h2>
           </div>
           <div id="recommendations" class="activity-grid"></div>
-        </section>
-        <section
-          id="home-daily-panel"
-          class="study-panel"
-          data-view="inicio"
-          aria-labelledby="home-daily-title"
-        >
-          <h2 id="home-daily-title">Progresso de hoje</h2>
-          <div id="home-daily"></div>
         </section>
         <section
           id="meus-estudos"
@@ -277,7 +265,11 @@
           aria-labelledby="kanban-title"
         >
           <div class="section-title"><h2 id="kanban-title">Kanban</h2></div>
-          <div id="board-filters" class="study-fields"></div>
+          <details class="board-filter" open>
+            <summary>Filtros do quadro</summary>
+            <div id="board-filters" class="study-fields"></div>
+          </details>
+          <div id="board-state-picker"></div>
           <div id="board" class="study-board"></div>
         </section>
         <section
@@ -384,87 +376,91 @@
           <div class="section-title">
             <h2 id="settings-title">Aparência</h2>
           </div>
-          <form id="preferences">
-            <div class="fields">
-              <label
-                >Tema do painel<select id="theme" name="mode">
-                  <option value="auto">Usar tema do sistema</option>
-                  <option value="light">Claro</option>
-                  <option value="dark">Escuro</option>
-                </select></label
-              >
-              <label
-                >Prévia visual<select id="preview" name="preview">
-                  <option value="none">Padrão</option>
-                  <option value="aero-light">Aero Light · prévia</option>
-                  <option value="aero-dark">Aero Dark · prévia</option>
-                </select></label
-              >
-              <label
-                >Paleta<select id="palette-choice">
-                  <option value="">Personalizada</option>
-                  <optgroup label="Predefinidas" id="presets"></optgroup>
-                  <optgroup
-                    label="Salvas neste navegador"
-                    id="saved-palettes"
-                  ></optgroup></select
-              ></label>
-              <div class="color-fields">
+          <div id="appearance-previews"></div>
+          <details class="appearance-more">
+            <summary>Personalizar e restaurar</summary>
+            <form id="preferences">
+              <div class="fields">
                 <label
-                  >Cor principal<input
-                    id="accent-picker"
-                    type="color"
-                    value="#4f9ff4" /></label
-                ><label
-                  >Código HEX<input
-                    id="accent-hex"
-                    type="text"
-                    spellcheck="false"
-                    maxlength="7"
-                    aria-describedby="color-help"
-                /></label>
+                  >Tema do painel<select id="theme" name="mode">
+                    <option value="auto">Usar tema do sistema</option>
+                    <option value="light">Claro</option>
+                    <option value="dark">Escuro</option>
+                  </select></label
+                >
+                <label
+                  >Prévia visual<select id="preview" name="preview">
+                    <option value="none">Padrão</option>
+                    <option value="aero-light">Aero Light · prévia</option>
+                    <option value="aero-dark">Aero Dark · prévia</option>
+                  </select></label
+                >
+                <label
+                  >Paleta<select id="palette-choice">
+                    <option value="">Personalizada</option>
+                    <optgroup label="Predefinidas" id="presets"></optgroup>
+                    <optgroup
+                      label="Salvas neste navegador"
+                      id="saved-palettes"
+                    ></optgroup></select
+                ></label>
+                <div class="color-fields">
+                  <label
+                    >Cor principal<input
+                      id="accent-picker"
+                      type="color"
+                      value="#4f9ff4" /></label
+                  ><label
+                    >Código HEX<input
+                      id="accent-hex"
+                      type="text"
+                      spellcheck="false"
+                      maxlength="7"
+                      aria-describedby="color-help"
+                  /></label>
+                </div>
+                <label
+                  >Arredondamento<select name="radius">
+                    <option value="soft">Suave</option>
+                    <option value="compact">Discreto</option>
+                    <option value="round">Amplo</option>
+                  </select></label
+                >
+                <label
+                  >Densidade<select name="density">
+                    <option value="balanced">Equilibrada</option>
+                    <option value="compact">Compacta</option>
+                    <option value="spacious">Espaçosa</option>
+                  </select></label
+                >
+                <label
+                  >Tamanho do texto<select name="text">
+                    <option value="normal">Padrão</option>
+                    <option value="large">Grande</option>
+                    <option value="extra">Extra grande</option>
+                  </select></label
+                >
+                <label
+                  >Efeitos visuais<select name="effects">
+                    <option value="balanced">Equilibrado</option>
+                    <option value="economy">Econômico</option>
+                    <option value="full">Completo</option>
+                  </select></label
+                >
               </div>
-              <label
-                >Arredondamento<select name="radius">
-                  <option value="soft">Suave</option>
-                  <option value="compact">Discreto</option>
-                  <option value="round">Amplo</option>
-                </select></label
-              >
-              <label
-                >Densidade<select name="density">
-                  <option value="balanced">Equilibrada</option>
-                  <option value="compact">Compacta</option>
-                  <option value="spacious">Espaçosa</option>
-                </select></label
-              >
-              <label
-                >Tamanho do texto<select name="text">
-                  <option value="normal">Padrão</option>
-                  <option value="large">Grande</option>
-                  <option value="extra">Extra grande</option>
-                </select></label
-              >
-              <label
-                >Efeitos visuais<select name="effects">
-                  <option value="balanced">Equilibrado</option>
-                  <option value="economy">Econômico</option>
-                  <option value="full">Completo</option>
-                </select></label
-              >
-            </div>
-            <p class="muted" id="color-help">
-              Use #RRGGBB. O contraste da cor principal se ajusta ao tema.
-            </p>
-            <div class="form-actions">
-              <button type="button" class="button secondary" id="open-save">
-                Salvar paleta</button
-              ><button type="button" class="button secondary" id="restore">
-                Restaurar padrões
-              </button>
-            </div>
-            <p class="notice" role="status" id="notice" hidden></p>
-          </form>
+              <p class="muted" id="color-help">
+                Use #RRGGBB. O contraste da cor principal se ajusta ao tema.
+              </p>
+              <div class="form-actions">
+                <button type="button" class="button secondary" id="open-save">
+                  Salvar paleta</button
+                ><button type="button" class="button secondary" id="restore">
+                  Restaurar padrões
+                </button>
+              </div>
+              <p class="notice" role="status" id="notice" hidden></p>
+            </form>
+          </details>
         </section>
         <section id="focus-page" data-view="foco" hidden>
           <a class="button secondary" id="focus-exit" href="#/inicio"

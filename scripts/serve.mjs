@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { resolve, sep, extname } from "node:path";
-const root = resolve("dist");
+const root = resolve(process.env.STUDY_DIST_PATH || "dist");
 const basePath = process.env.STUDY_BASE_PATH || "/";
 const types = {
 	".html": "text/html; charset=utf-8",

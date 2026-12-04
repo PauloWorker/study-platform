@@ -198,3 +198,144 @@ if (
 	system.addEventListener("change", apply);
 	sync();
 }
+
+const appearance = document.getElementById("appearance-previews");
+if (form && appearance) {
+	const groups: [string, string, [string, string][]][] = [
+		[
+			"mode",
+			"Tema",
+			[
+				["light", "Claro"],
+				["dark", "Escuro"],
+				["auto", "Automático"],
+			],
+		],
+		[
+			"preview",
+			"Acabamento",
+			[
+				["none", "Blue Focus"],
+				["aero-light", "Aero Light"],
+				["aero-dark", "Aero Dark"],
+			],
+		],
+		[
+			"density",
+			"Densidade visual",
+			[
+				["compact", "Compacta"],
+				["balanced", "Equilibrada"],
+				["spacious", "Espaçosa"],
+			],
+		],
+		[
+			"radius",
+			"Cantos",
+			[
+				["compact", "Discreto"],
+				["soft", "Suave"],
+				["round", "Amplo"],
+			],
+		],
+		[
+			"effects",
+			"Efeitos",
+			[
+				["economy", "Econômico"],
+				["balanced", "Equilibrado"],
+				["full", "Completo"],
+			],
+		],
+	];
+	const sync = () => {
+		for (const control of appearance.querySelectorAll<HTMLButtonElement>(
+			"button[data-choice]",
+		)) {
+			const field =
+				control.dataset.field === "palette"
+					? select
+					: form.elements.namedItem(control.dataset.field ?? "");
+			control.setAttribute(
+				"aria-pressed",
+				String(
+					field instanceof HTMLSelectElement &&
+						field.value === control.dataset.choice,
+				),
+			);
+		}
+	};
+	const advanced = document.createElement("details");
+	advanced.className = "appearance-more";
+	const disclosure = document.createElement("summary");
+	disclosure.textContent = "Densidade, cantos e efeitos";
+	advanced.append(disclosure);
+
+	for (const [field, label, options] of groups) {
+		const group = document.createElement("fieldset");
+		const name = document.createElement("legend");
+		name.textContent = label;
+		const choices = document.createElement("div");
+		choices.className = "appearance-options";
+		for (const [value, text] of options) {
+			const control = document.createElement("button");
+			control.type = "button";
+			control.className = "appearance-choice";
+			control.dataset.field = field;
+			control.dataset.choice = value;
+			const sample = document.createElement("span");
+			sample.className = "appearance-sample";
+			sample.setAttribute("aria-hidden", "true");
+			sample.append(
+				document.createElement("i"),
+				document.createElement("i"),
+				document.createElement("i"),
+			);
+			control.append(sample, text);
+			control.addEventListener("click", () => {
+				const setting = form.elements.namedItem(field);
+				if (!(setting instanceof HTMLSelectElement)) return;
+				setting.value = value;
+				setting.dispatchEvent(new Event("change", { bubbles: true }));
+				sync();
+			});
+			choices.append(control);
+		}
+		group.append(name, choices);
+		if (field === "mode" || field === "preview") appearance.append(group);
+		else advanced.append(group);
+	}
+	const paletteGroup = document.createElement("fieldset");
+	const paletteLabel = document.createElement("legend");
+	paletteLabel.textContent = "Paletas";
+	const paletteOptions = document.createElement("div");
+	paletteOptions.className = "appearance-options";
+	for (const [index, [name, color]] of Object.entries(presets).entries()) {
+		const control = document.createElement("button");
+		control.type = "button";
+		control.className = "appearance-choice";
+		control.dataset.field = "palette";
+		control.dataset.choice = `preset-${index}`;
+		const sample = document.createElement("span");
+		sample.className = "appearance-sample palette-swatch";
+		sample.style.backgroundColor = color;
+		sample.setAttribute("aria-hidden", "true");
+		control.append(sample, name);
+		control.addEventListener("click", () => {
+			if (!select) return;
+			select.value = `preset-${index}`;
+			select.dispatchEvent(new Event("change", { bubbles: true }));
+			sync();
+		});
+		paletteOptions.append(control);
+	}
+	paletteGroup.append(paletteLabel, paletteOptions);
+	appearance.append(paletteGroup, advanced);
+
+	form.addEventListener("change", sync);
+	code?.addEventListener("input", sync);
+	picker?.addEventListener("input", sync);
+	saveForm?.addEventListener("submit", sync);
+	document.getElementById("restore")?.addEventListener("click", sync);
+	sync();
+}
